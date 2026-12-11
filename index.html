@@ -336,8 +336,9 @@ figcaption{text-align:center;font:700 13px var(--display);color:var(--muted)}
 
 <script>
 /* ---------- ρυθμίσεις πιλότου ---------- */
-const OPEN_UP_TO = 23;          // ανοιχτά μαθήματα 1..OPEN_UP_TO
-const NEW_LESSONS = [21,22,23]; // σήμα «ΝΕΑ»
+const OPEN_UP_TO = 26;          // ανοιχτά μαθήματα 1..OPEN_UP_TO
+const EXTRA_OPEN = [29];        // ανοιχτά και εκτός σειράς (τα 27, 28 μένουν κλειδωμένα)
+const NEW_LESSONS = [24,25,26,29]; // σήμα «ΝΕΑ»
 const SHARE_URL = "https://konstantinost-kt.github.io/KonstantinosT-KT-aepp/";
 const ORG = { phone:"2310 306051", email:"sinapsi.edu@gmail.com", address:"Ι. Πανταζίδου 36, 54352 Πυλαία Θεσσαλονίκης",
   maps:"https://www.google.com/maps/search/?api=1&query=%CE%99.+%CE%A0%CE%B1%CE%BD%CF%84%CE%B1%CE%B6%CE%AF%CE%B4%CE%BF%CF%85+36+%CE%A0%CF%85%CE%BB%CE%B1%CE%AF%CE%B1" };
@@ -395,7 +396,7 @@ function setTheme(t){ document.documentElement.setAttribute('data-theme',t); try
 try{ const t=localStorage.getItem('synapsi-theme'); if(t) document.documentElement.setAttribute('data-theme',t); }catch(e){}
 
 /* ---------- κοινά ---------- */
-const isOpen = n => n <= OPEN_UP_TO;
+const isOpen = n => n <= OPEN_UP_TO || EXTRA_OPEN.includes(n);
 function subTop(title, back){ return `<header class="sub-top"><div class="wrap"><a class="ibtn" href="#${back||''}" aria-label="Πίσω">${I.back}</a><h1>${esc(title)}</h1></div></header>`; }
 function footer(){ return `<footer class="foot"><div class="wrap">
   <span class="beta">BETA</span>
@@ -421,7 +422,7 @@ function home(){
       }
       const l = it.l;
       const open=isOpen(l.n), nw=open&&NEW_LESSONS.includes(l.n);
-      const cls = open ? ('open'+(nw?' new':'')+(l.n===OPEN_UP_TO?' last-open':'')) : 'locked';
+      const cls = open ? ('open'+(nw?' new':'')+(!isOpen(l.n+1)?' last-open':'')) : 'locked';
       const tag = open ? `a href="${String(l.n).padStart(2,'0')}.html"` : `a href="#" data-locked="${l.n}"`;
       path += `<${tag} class="st ${cls}"><span class="rail"><span class="node">${open?l.n:I.lock}</span>${end}</span>
         <span class="card">${nw?'<span class="badge">ΝΕΑ</span>':''}<span class="n">ΜΑΘΗΜΑ ${l.n}</span><span class="t">${esc(l.title)}</span></span></a>`;
@@ -607,7 +608,7 @@ function drawer(){
   return `<div class="scrim" data-act="close"></div><nav class="drawer" aria-label="Μενού">
     <img src="logo.png" alt="ΣΥΝΑΨΗ" style="width:170px;height:auto;background:#2B3722;border-radius:12px;padding:8px 10px">
     <div class="dl"><span class="dh">Τα μαθήματά μου</span>
-      <a class="di cur" href="#">${I.pc}Πληροφορική<span class="r" style="font-size:12px;color:var(--accent)">${OPEN_UP_TO}/${LESSONS.length}</span></a>
+      <a class="di cur" href="#">${I.pc}Πληροφορική<span class="r" style="font-size:12px;color:var(--accent)">${LESSONS.filter(l=>isOpen(l.n)).length}/${LESSONS.length}</span></a>
       <div class="di off">${I.book}Νεοελληνική Γλώσσα<span class="r">${I.lock}</span></div><div class="di off">${I.sigma}Μαθηματικά<span class="r">${I.lock}</span></div><div class="di off">${I.trend}Οικονομία<span class="r">${I.lock}</span></div></div>
     <div class="dl"><span class="dh">Διαθέσιμα</span>
       <a class="di" href="progress.html">${I.chart}Η πρόοδός μου</a>
@@ -726,7 +727,16 @@ document.addEventListener('click',e=>{
 document.addEventListener('submit',e=>e.preventDefault());
 document.addEventListener('keydown',e=>{ if(e.key==='Escape') layer(''); });
 window.addEventListener('hashchange',()=>{ layer(''); render(); scrollTo(0,0); });
-window.addEventListener('pageshow',()=>{ try{const t=localStorage.getItem('synapsi-theme'); if(t) document.documentElement.setAttribute('data-theme',t);}catch(e){} render(); });
+/* επιστροφή από μάθημα: η Διαδρομή ανοίγει στο σημείο του μαθήματος (το μάθημα γράφει τον αριθμό του στο sessionStorage) */
+function backToLesson(){
+  let n=null; try{ n=sessionStorage.getItem('synapsi-from'); sessionStorage.removeItem('synapsi-from'); }catch(e){}
+  if(!n || location.hash.replace('#','')) return;
+  const el=document.querySelector('a.st[href="'+String(n).padStart(2,'0')+'.html"]'); if(!el) return;
+  const r=el.getBoundingClientRect();
+  scrollTo(0, Math.max(0, r.top + scrollY - (innerHeight - r.height)/2));
+  minibar();
+}
+window.addEventListener('pageshow',()=>{ try{const t=localStorage.getItem('synapsi-theme'); if(t) document.documentElement.setAttribute('data-theme',t);}catch(e){} render(); backToLesson(); });
 window.addEventListener('storage',e=>{ if(e.key==='synapsi-theme'&&e.newValue){ document.documentElement.setAttribute('data-theme',e.newValue); render(); } });
 render();
 </script>
