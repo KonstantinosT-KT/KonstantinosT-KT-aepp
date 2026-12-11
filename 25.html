@@ -1,0 +1,1658 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Μάθημα 25 · Δισδιάστατοι πίνακες</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@500;700;800&amp;family=Noto+Sans:ital,wght@0,400;0,600;0,700;1,400&amp;display=swap" id="fonts" rel="stylesheet"/>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=GFS+Didot&display=swap">
+<style>
+/* Layout: one A4-like sheet centred on a cool ground; coloured callouts by role (ορισμός, ήξερες ότι, παγίδα, παράδειγμα) */
+:root{
+  --ground:#e9edf4; --paper:#ffffff; --ink:#172036; --muted:#5a6377; --line:#d9dfea; --soft:#f3f5f9;
+  --blue:#2457d6; --blue-bg:#e9efff; --teal:#0b7f72; --teal-bg:#e2f4f1;
+  --amber:#a65400; --amber-bg:#fff3df; --amber-line:#e2ad62;
+  --coral:#b93b12; --coral-bg:#fcebe4; --violet:#6534c9; --violet-bg:#efe8fd;
+  --s-blue:#2457d6; --s-teal:#0b8174; --s-violet:#6534c9; --s-ink:#172036; --on-solid:#ffffff; --on-solid-2:#d8e1ff;
+  --hero:#172036; --hero-fg:#ffffff; --hero-sub:#c4cef0; --hero-kick:#a9bcff;
+  --mark:#ffe28a;
+  --display:"Commissioner","Noto Sans",system-ui,sans-serif;
+  --body:"Noto Sans",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --ground:#0c111b; --paper:#141a27; --ink:#e6eaf3; --muted:#9aa3b8; --line:#2a3347; --soft:#1a2131;
+  --blue:#8aa8ff; --blue-bg:#1a2547; --teal:#56d3c2; --teal-bg:#11302d;
+  --amber:#f0b25e; --amber-bg:#2c2315; --amber-line:#6d5328;
+  --coral:#ff9470; --coral-bg:#341f19; --violet:#b9a0ff; --violet-bg:#251e3f;
+  --s-blue:#3563e0; --s-teal:#118a7c; --s-violet:#7446d6; --s-ink:#e6eaf3; --on-solid:#ffffff; --on-solid-2:#dbe3ff;
+  --hero:#0a0f19; --hero-fg:#ffffff; --hero-sub:#b6c1e6; --hero-kick:#9fb4ff;
+  --mark:#6b5a12; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --ground:#0c111b; --paper:#141a27; --ink:#e6eaf3; --muted:#9aa3b8; --line:#2a3347; --soft:#1a2131;
+  --blue:#8aa8ff; --blue-bg:#1a2547; --teal:#56d3c2; --teal-bg:#11302d;
+  --amber:#f0b25e; --amber-bg:#2c2315; --amber-line:#6d5328;
+  --coral:#ff9470; --coral-bg:#341f19; --violet:#b9a0ff; --violet-bg:#251e3f;
+  --s-blue:#3563e0; --s-teal:#118a7c; --s-violet:#7446d6; --s-ink:#e6eaf3; --on-solid:#ffffff; --on-solid-2:#dbe3ff;
+  --hero:#0a0f19; --hero-fg:#ffffff; --hero-sub:#b6c1e6; --hero-kick:#9fb4ff;
+  --mark:#6b5a12; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--ground);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 40px}
+h1,h2,h3{font-family:var(--display);margin:0;line-height:1.15;text-wrap:balance}
+p{margin:0 0 8px}
+
+/* Toolbar */
+#bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;max-width:860px;margin:0 auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center;
+  padding:10px 0;background:var(--ground)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:21;background:var(--ground)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;background:var(--paper);padding:3px}
+.seg button,.btn{font:600 13px/1 var(--body);border:0;background:none;color:var(--muted);padding:8px 13px;border-radius:999px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.btn{border:1px solid var(--line);background:var(--paper);color:var(--ink)}
+.btn.primary{background:var(--s-blue);border-color:var(--s-blue);color:var(--on-solid)}
+.btn:focus-visible,.seg button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.spacer{flex:1}
+#status{font-size:12.5px;color:var(--muted)}
+.edit-only{display:none}
+body.editing .edit-only{display:inline-block}
+body.editing .view-only{display:none}
+body.editing #doc{outline:2px dashed var(--blue);outline-offset:6px}
+body.editing #doc [contenteditable="false"]{cursor:default}
+
+/* Sheet */
+#doc{max-width:860px;margin:0 auto;background:var(--paper);border-radius:14px;padding:clamp(18px,4vw,44px);box-shadow:0 1px 2px rgba(10,20,40,.06),0 8px 30px rgba(10,20,40,.06)}
+body.student .teacher{display:none}
+
+.hero{background:var(--hero);color:var(--hero-fg);border-radius:14px;padding:22px 24px 24px;position:relative;overflow:hidden}
+.hero .kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--hero-kick);font-weight:700}
+.hero h1{font-size:clamp(28px,5vw,40px);font-weight:800;margin:6px 0 8px;letter-spacing:-.01em}
+.hero .sub{color:var(--hero-sub);max-width:34em}
+.hero .sub b{color:var(--hero-fg)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.chip{font-size:12px;font-weight:600;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.12);color:var(--hero-fg)}
+.hero .deco{position:absolute;right:-10px;top:-6px;opacity:.16;width:220px;height:auto}
+.hero .deco *{stroke:var(--hero-fg)}
+
+.goals{margin-top:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:6px 18px;padding:14px 18px;border:1.5px solid var(--line);border-radius:12px}
+.goals h3{grid-column:1/-1;font-size:13px;color:var(--blue);text-transform:uppercase;letter-spacing:.08em}
+.goals div{padding-left:20px;position:relative;font-size:14px}
+.goals div::before{content:"✓";position:absolute;left:0;color:var(--teal);font-weight:800}
+
+.glance{margin-top:14px;background:var(--soft);border-radius:12px;padding:14px 16px}
+.glance h3{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:8px}
+.figure{overflow-x:auto}
+.figure svg{display:block;width:100%;min-width:520px;height:auto;font-family:var(--body)}
+
+.sec{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:5px;margin:30px 0 12px;break-after:avoid}
+.sec .num{font-family:var(--display);font-weight:800;font-size:22px;color:var(--blue);font-variant-numeric:tabular-nums}
+.sec h2{font-size:22px;font-weight:800}
+.sec .ref{margin-left:auto;font-size:12px;color:var(--muted);font-weight:600}
+
+.box{border-radius:10px;padding:12px 16px;margin:12px 0;break-inside:avoid}
+.tag{font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px}
+.def{background:var(--blue-bg);border-left:4px solid var(--blue)} .def .tag{color:var(--blue)}
+.src{font-size:12px;color:var(--muted);margin:2px 0 0}
+.trivia{background:var(--amber-bg);border:1.5px dashed var(--amber-line)} .trivia .tag{color:var(--amber)}
+.talk{margin-top:6px;font-size:14px;color:var(--amber);font-weight:600}
+.talk span{font-weight:400}
+details.trivia>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;margin:0}details.trivia>summary::-webkit-details-marker{display:none}details.trivia>summary::before{content:"▸";font-size:13px;letter-spacing:0}details.trivia[open]>summary::before{content:"▾"}details.trivia[open]>summary{margin-bottom:6px}details.trivia>summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}.talkans{margin-top:6px;font-size:14px;border-top:1px dashed var(--amber-line);padding-top:6px}@media print{details.trivia>summary::before{display:none}}
+.trap{background:var(--coral-bg);border-left:4px solid var(--coral)} .trap .tag{color:var(--coral)}
+.ex{background:var(--teal-bg);border-left:4px solid var(--teal)} .ex .tag{color:var(--teal)}
+.plain{background:var(--soft)} .plain .tag{color:var(--ink)}
+.hl{background:linear-gradient(transparent 58%,var(--mark) 58%);padding:0 1px}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin:10px 0}
+.grid .box{margin:0}
+ul.tight{margin:4px 0 8px;padding-left:20px} ul.tight li{margin:3px 0}
+.small{font-size:13px;color:var(--muted)}
+.cap{font-size:13.5px;font-weight:700;margin-bottom:6px}
+
+.tablewrap{overflow-x:auto;margin:10px 0}
+table.t{width:100%;border-collapse:collapse;font-size:14px;min-width:480px}
+table.t th{background:var(--s-ink);color:var(--paper);text-align:left;padding:7px 10px;font-weight:600}
+table.t td{border-bottom:1px solid var(--line);padding:7px 10px;vertical-align:top}
+
+.exhead{display:flex;align-items:center;gap:10px;margin:22px 0 8px}
+.lvl{display:inline-flex;gap:4px}
+.lvl i{width:10px;height:10px;border-radius:50%;background:var(--line);display:block}
+.lvl i.on{background:var(--violet)}
+.exhead h3{font-size:17px}
+.q{margin:10px 0 14px;break-inside:avoid}
+.qn{display:inline-block;min-width:26px;padding:0 6px;box-sizing:border-box;height:26px;line-height:26px;text-align:center;border-radius:7px;background:var(--violet-bg);color:var(--violet);font-weight:800;font-size:13px;margin-right:8px}
+.theme{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-left:6px}
+table.tf{width:100%;border-collapse:collapse;margin-top:6px;font-size:14.5px}
+table.tf td{padding:6px 8px;border-bottom:1px solid var(--line)}
+table.tf td.b{width:70px;text-align:center;color:var(--muted)}
+.lines{height:var(--h,44px);background:repeating-linear-gradient(transparent 0 27px,var(--line) 27px 28px);margin-top:6px}
+.drawbox{height:180px;border:1.5px dashed var(--line);border-radius:10px;margin-top:8px}
+.indent{margin-left:34px}
+.sol{color:var(--teal);font-weight:700}
+.ans .q{margin:8px 0}
+.teacher .sec{border-color:var(--teal)} .teacher .sec .num{color:var(--teal)}
+
+/* SVG roles */
+.f-blue{fill:var(--s-blue)} .f-teal{fill:var(--s-teal)} .f-violet{fill:var(--s-violet)} .f-ink{fill:var(--s-ink)}
+.f-paper{fill:var(--paper)} .f-on{fill:var(--on-solid)} .f-on2{fill:var(--on-solid-2)} .f-text{fill:var(--ink)} .f-muted{fill:var(--muted)} .f-onink{fill:var(--paper)}
+.st-ink{stroke:var(--ink)} .st-blue{stroke:var(--blue)} .st-teal{stroke:var(--teal)} .st-violet{stroke:var(--violet)}
+.f-arrow{fill:var(--ink)}
+
+
+/* v2 additions: code, narrow flowcharts, legends */
+:root{--mono:ui-monospace,"Cascadia Mono","Consolas","DejaVu Sans Mono",monospace}
+pre.code{font-family:var(--mono);font-size:14px;line-height:1.55;background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:6px 0 8px;overflow-x:auto;white-space:pre}
+.figure.narrow svg{min-width:0;max-width:250px;margin:4px auto}
+.grid.g2{grid-template-columns:repeat(auto-fit,minmax(290px,1fr))}
+ul.legend{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 0 2px}
+ul.legend li{font-size:14px}
+ul.legend b{display:inline-block;min-width:22px;height:22px;line-height:22px;text-align:center;border-radius:6px;background:var(--violet-bg);color:var(--violet);margin-right:4px}
+
+
+/* v3 additions: solved examples step by step, blank value tables */
+.solved{border:1.5px solid var(--teal);background:var(--paper)} .solved .tag{color:var(--teal)}
+.steps{display:grid;gap:14px;margin-top:10px}
+.step{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:start}
+.stepn{width:30px;height:30px;border-radius:50%;background:var(--s-teal);color:var(--on-solid);font:800 14px/30px var(--display);text-align:center}
+table.t.blank td{height:34px;border:1px solid var(--line)}
+
+/* v4: graphs */
+.figure.narrow.graph svg{max-width:380px}
+
+/* v5: toolbox subsections */
+h3.tool{font-size:17px;margin:24px 0 8px;padding-top:4px;border-top:1px solid var(--line)}
+
+/* homework vs self-check */
+.q.hw::before{content:"Για το σπίτι";display:block;width:max-content;font:700 11px/1 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--amber);background:var(--amber-bg);border:1px solid var(--amber-line);border-radius:99px;padding:4px 9px;margin-bottom:6px}
+body.editing .q.hw::before{display:none}
+.hwtoggle{display:block;margin-bottom:6px;font:600 12px/1 var(--body);padding:6px 10px;border-radius:99px;border:1.5px dashed var(--line);background:var(--paper);color:var(--muted);cursor:pointer}
+.hwtoggle[aria-pressed="true"]{border-style:solid;border-color:var(--amber-line);color:var(--amber);background:var(--amber-bg)}
+.hwnote{font-size:13px;color:var(--amber);font-weight:600}
+
+@media (max-width:520px){ .indent{margin-left:0} .hero .deco{display:none} }
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* v4: math notation (fractions, roots) */
+.mx{font-family:"Cambria Math","STIX Two Math","Times New Roman",serif;font-size:1.06em}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 2px;line-height:1.25}
+.frac>span{padding:0 4px}
+.frac>span:first-child{border-bottom:1.3px solid currentColor}
+.rt{border-top:1.3px solid currentColor;padding:0 2px 0 1px;margin-left:1px}
+
+/* student additions */
+#doc{margin-top:0}
+#nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--ground);max-width:860px;margin:0 auto;padding-block:10px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:21;background:var(--ground)}
+.navin{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.navin::-webkit-scrollbar{display:none}
+#nav a{flex:none;font:600 13px/1 var(--body);color:var(--ink);text-decoration:none;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:9px 14px}
+#nav a:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+#nav a.navtest{background:var(--s-blue);border-color:var(--s-blue);color:var(--on-solid,#fff)}
+.sec{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 64px)}
+.btn{font:600 14px/1 var(--body);border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:10px 14px;border-radius:999px;cursor:pointer}
+.btn:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+
+.quiz{display:grid;gap:10px;margin-top:10px}
+.qi{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;gap:8px}
+.qi .qs{margin:0}
+.qb{display:flex;gap:8px;flex-wrap:wrap}
+.qb button{font:600 14px/1 var(--body);padding:10px 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;min-width:96px}
+.qb button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.qi.ok{border-color:var(--teal);background:var(--teal-bg)}
+.qi.no{border-color:var(--coral);background:var(--coral-bg)}
+.qi .qb button.pick{border-color:currentColor}
+.qi.ok .qb button.pick{background:var(--s-teal);border-color:var(--s-teal);color:var(--on-solid)}
+.qi.no .qb button.pick{background:var(--coral);border-color:var(--coral);color:var(--paper)}
+.qi.no .qb button.right{border-color:var(--teal);color:var(--teal)}
+.fb{font-size:13px;font-weight:700}
+.qwhy{margin:0;font-size:14px;line-height:1.5}
+.qi.ok .fb{color:var(--teal)} .qi.no .fb{color:var(--coral)}
+.score{font:700 15px/1.4 var(--display);padding:10px 14px;border-radius:10px;background:var(--violet-bg);color:var(--violet);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.score .btn{font-size:13px;padding:8px 12px}
+
+details.reveal{margin-top:10px;border:1px solid var(--line);border-radius:10px;background:var(--soft)}
+details.reveal summary{cursor:pointer;font-weight:700;color:var(--teal);padding:10px 14px;list-style:none}
+details.reveal summary::-webkit-details-marker{display:none}
+details.reveal summary::before{content:"▸ ";}
+details.reveal[open] summary::before{content:"▾ ";}
+details.reveal .rv{padding:0 14px 12px}
+
+.deck{display:grid;gap:12px;margin-top:10px}
+.card{position:relative;display:block;width:100%;min-height:220px;border:0;padding:0;background:none;cursor:pointer;perspective:1200px;font:inherit;color:inherit;text-align:left}
+.card .face{position:absolute;inset:0;border-radius:14px;padding:20px 22px;display:flex;flex-direction:column;gap:10px;backface-visibility:hidden;transition:transform .45s ease}
+.card .front{background:var(--hero);color:var(--hero-fg);justify-content:center}
+.card .back{background:var(--blue-bg);color:var(--ink);border:1.5px solid var(--blue);transform:rotateY(180deg);overflow:auto}
+.card.flipped .front{transform:rotateY(-180deg)}
+.card.flipped .back{transform:rotateY(0)}
+.card:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:14px}
+.ck{font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;opacity:.75}
+.term{font:800 clamp(24px,6vw,34px)/1.15 var(--display)}
+.cdef{font-size:15.5px;line-height:1.55}
+.tap{font-size:12.5px;opacity:.7;margin-top:auto}
+.deckbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.count{font:700 14px var(--display);min-width:60px;text-align:center;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){.card .face{transition:none}}
+@media (max-width:520px){ #doc{border-radius:12px} .card{min-height:260px} }
+
+/* test */
+.btn.primary{background:var(--s-blue);border-color:var(--s-blue);color:var(--on-solid,#fff);font-size:15px;padding:12px 18px;text-decoration:none;display:inline-block}
+.btn.primary:disabled,.btn.primary.off{opacity:.45;cursor:not-allowed;pointer-events:none}
+.tstart{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.tstart #t-start{flex:1 1 100%;width:100%;font:800 18px/1.2 var(--display);padding:18px 20px;border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.tintro{margin:6px 0 0;color:var(--muted)}
+/* το τεστ ανοίγει σε δική του σελίδα πάνω από το μάθημα */
+.tpop{position:fixed;inset:0;z-index:55;background:var(--ground);overflow-y:auto;overscroll-behavior:contain;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 84px)}
+.tpop-bar{position:sticky;top:0;z-index:2;background:var(--ground);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.tpop-barin{max-width:760px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px}
+.tpop-barin b{font:800 17px/1.2 var(--display)}
+.tpop-x{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;border:0;background:var(--hero,#2B3722);color:#fff;font:600 14px/1 var(--display);cursor:pointer}
+.tpop-x:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.tpop-in{max-width:760px;margin:0 auto;padding:12px 16px}
+.tpop-end{margin:18px 0}
+.tpop-end .btn{width:100%;padding:16px;font-size:16px;border-radius:14px}
+body.tp-open{overflow:hidden}
+body.tp-open #kitfloat{z-index:60}
+.tlink{font:700 14px var(--body);color:var(--blue);text-decoration:underline;text-underline-offset:3px}
+.tlink:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.tstats{margin:0;font-size:14px;line-height:1.7}
+.tstats b{font-variant-numeric:tabular-nums;color:var(--ink)}
+.tstats .sep{color:var(--line);margin:0 8px}
+.tstats:empty{display:none}
+.tpart{margin:18px 0 6px;font:800 16px/1.3 var(--display)}
+.tpart small{font:600 12px var(--body);color:var(--muted);margin-left:6px}
+.tq{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;display:grid;gap:8px;min-width:0}
+.tq>p{margin:0}
+.tq pre.code{margin:0;font-size:13px}
+.tq.ok{border-color:var(--teal);background:var(--teal-bg)}
+.tq.no{border-color:var(--coral);background:var(--coral-bg)}
+.tq .tn{font:700 12px var(--body);color:var(--muted)}
+.topts{display:grid;gap:6px}
+.topts button{font:500 14.5px/1.35 var(--body);text-align:left;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;display:flex;gap:8px;align-items:flex-start;min-width:0}
+.topts button .ol{font-weight:800;flex:none}
+.topts button pre.code{flex:1;min-width:0;background:none;border:0;padding:0;overflow-x:auto}
+.topts button.sel{border-color:var(--blue);background:var(--blue-bg)}
+.topts button:focus-visible,.tq select:focus-visible,.tq input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.topts.two{grid-template-columns:1fr 1fr}
+.tq.done .topts button{cursor:default}
+.topts button.right{border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal)}
+.topts button.wrong{border-color:var(--coral);box-shadow:inset 0 0 0 1px var(--coral)}
+.tfill{line-height:2.1}
+.tq select{font:600 14px var(--body);color:var(--ink);background:var(--paper);border:1.5px solid var(--blue);border-radius:8px;padding:4px 6px;max-width:100%}
+.tq select.right{border-color:var(--teal);background:var(--teal-bg)}
+.tq select.wrong{border-color:var(--coral);background:var(--coral-bg)}
+.tmrow{display:grid;gap:6px;padding:8px 0;border-top:1px dashed var(--line)}
+.tmrow:first-of-type{border-top:0}
+.tmrow code{white-space:normal}
+.tq input{font:600 16px var(--body);color:var(--ink);background:var(--paper);border:1.5px solid var(--blue);border-radius:8px;padding:8px 10px;width:9em;max-width:100%}
+.tq input.right{border-color:var(--teal)} .tq input.wrong{border-color:var(--coral)}
+.tfb{font-size:13.5px;font-weight:600;margin:0}
+.tq.ok .tfb{color:var(--teal)} .tq.no .tfb{color:var(--coral)}
+.tfb a{color:var(--ink);font-weight:700}
+.tfb .why{display:block;font-weight:400;color:var(--ink);margin-top:3px}
+.tbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:16px 0}
+.tmsg{font-size:13.5px;font-weight:600;color:var(--coral)}
+.tresult{border-radius:12px;padding:14px 16px;background:var(--blue-bg);border:0;border-left:4px solid var(--s-blue);display:grid;gap:6px;margin:12px 0}
+.tresult .big,.pgbig .big{font:800 26px/1.1 var(--display);color:var(--blue);font-variant-numeric:tabular-nums}
+.ttimer{position:sticky;top:calc(env(safe-area-inset-top,0px) + 58px);z-index:5;font:700 14px var(--display);background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:6px 12px;width:max-content;margin-left:auto}
+/* homework header: the orange frame, once */
+.hwsec .sec{border:1.5px solid var(--amber-line);background:var(--amber-bg);border-radius:12px;padding:10px 14px;align-items:center}
+.hwsec .sec .num,.hwsec .sec h2{color:var(--amber)}
+.hwsec .sec .num{font-size:24px}
+.hwsec .q.hw::before{display:none}
+.hwlock{border:1.5px dashed var(--line);border-radius:10px;padding:12px 14px;color:var(--muted);font-weight:600}
+/* «Η πρόοδός μου» */
+.pg{position:fixed;inset:0;z-index:50;background:var(--ground);overflow-y:auto;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px calc(env(safe-area-inset-bottom,0px) + 84px)}
+.pgin{max-width:560px;margin:0 auto;display:grid;gap:14px}
+.pghead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pghead h2{font:800 24px/1.2 var(--display);margin:0}
+.pgcard{background:var(--paper);border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;display:grid;gap:10px}
+.pgcard p{margin:0}
+.pgl{font:700 12px var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.pgt{font:800 18px/1.25 var(--display)}
+.pgbig{display:grid;gap:2px;background:var(--blue-bg);border-radius:10px;padding:10px 12px}
+.pgchart{position:relative}
+.pgchart svg{display:block;width:100%;height:auto;overflow:visible}
+.pgchart .grid line{stroke:var(--line);stroke-width:1}
+.pgchart .ax text{fill:var(--muted);font:600 11px var(--body)}
+.pgchart .ln{fill:none;stroke:var(--s-blue);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.pgchart .pt{fill:var(--s-blue);stroke:var(--paper);stroke-width:2}
+.pgchart .hit{fill:transparent;cursor:pointer;outline:none}
+.pgchart .hit:focus-visible{stroke:var(--blue);stroke-width:2}
+.pgchart .lbl{fill:var(--ink);font:700 12px var(--body)}
+.pgchart .goal{stroke:var(--teal);stroke-width:1.5;stroke-dasharray:4 4}
+.pgchart .goalt{fill:var(--teal);font:700 11px var(--body)}
+.pgtip{min-height:1.4em;margin:4px 0 0;font-size:13px;color:var(--muted)}
+.pgscroll{max-height:196px;overflow-y:auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:10px;padding:0 10px}
+.pgtab th{position:sticky;top:0;background:var(--paper);z-index:1}
+.pgtab{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+.pgtab th{text-align:left;font:700 12px var(--body);color:var(--muted);padding:8px 8px 6px 0;border-bottom:1px solid var(--line)}
+.pgtab td{padding:6px 8px 6px 0;border-bottom:1px dashed var(--line)}
+.pgtab tr:last-child td{border-bottom:0}
+.pgtab td.na{color:var(--muted)}
+#pg-h a{color:inherit;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+#pg-h a:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+body.pg-open #kitfloat{z-index:60}
+.pginfo{background:var(--soft);border-radius:12px;padding:12px 14px;display:grid;gap:8px;font-size:14.5px}
+.pginfo p{margin:0}
+.pgquote{margin:6px 0 0;padding:22px 20px 18px;text-align:center;position:relative;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.pgquote::before{content:"“";position:absolute;left:50%;top:-22px;transform:translateX(-50%);font:400 54px/1 "GFS Didot",Georgia,serif;color:var(--s-blue);background:var(--ground);padding:0 10px}
+.pgquote blockquote{margin:0;font:400 21px/1.45 "GFS Didot",Georgia,"Times New Roman",serif;color:var(--ink);text-wrap:balance}
+.pgquote figcaption{margin-top:10px;font:600 12px var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.pgquote figcaption::before{content:"";display:inline-block;width:22px;height:1px;background:var(--muted);vertical-align:middle;margin-right:8px}
+body.pg-open{overflow:hidden}
+@media (max-width:520px){.topts.two{grid-template-columns:1fr}}
+.sos-av{float:right;width:72px;height:84px;border-radius:14px;background:center top/cover no-repeat;margin:0 0 8px 14px;border:2px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.2);shape-outside:margin-box}@media(max-width:560px){.sos-av{width:56px;height:65px;border-radius:11px;margin-left:10px}}@media print{.sos-av{display:none}}.sos-av.sa{background-image:url(av3.jpg)}.sos-av.sb{background-image:url(av6.jpg)}
+/* ΣΥΝΑΨΗ: χρώματα του site */
+:root{--ground:#F7F6F0;--ink:#2B3722;--muted:#5E6253;--line:#E1E1D7;--soft:#F3F2EA;--blue:#4F6230;--blue-bg:#EEF0E2;--s-blue:#4F6230;--s-ink:#2B3722;--hero:#2B3722;--hero-sub:#D9C7AE;--hero-kick:#C9AD8D;--on-solid-2:#E6E0CC}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--ground:#141810;--paper:#1E2317;--ink:#EEEDE4;--muted:#B5B6A6;--line:#353B2A;--soft:#232A1B;--blue:#B5C78A;--blue-bg:#283019;--s-blue:#647A3E;--s-ink:#EEEDE4;--hero:#2B3722;--hero-sub:#D9C7AE;--hero-kick:#C9AD8D}}
+:root[data-theme="dark"]{--ground:#141810;--paper:#1E2317;--ink:#EEEDE4;--muted:#B5B6A6;--line:#353B2A;--soft:#232A1B;--blue:#B5C78A;--blue-bg:#283019;--s-blue:#647A3E;--s-ink:#EEEDE4;--hero:#2B3722;--hero-sub:#D9C7AE;--hero-kick:#C9AD8D}
+</style>
+<style id="synapsi-site">
+.syn-sticky{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--ground)}
+.syn-sticky #nav{position:static}
+.sec,[id]{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 116px)}
+.syn-bar{max-width:860px;margin:0 auto;padding-top:10px;display:flex;align-items:center;gap:10px;font:600 14px/1 var(--display)}
+.syn-bar a{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;background:var(--hero);color:#fff;text-decoration:none}
+.syn-bar span{color:var(--muted)}
+.syn-foot{max-width:860px;margin:18px auto 0;display:flex;flex-direction:column;gap:12px}
+.syn-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.syn-nav a,.syn-nav span{min-height:52px;padding:8px 14px;border-radius:12px;display:flex;flex-direction:column;justify-content:center;gap:2px;text-decoration:none;font:700 14px/1.3 var(--display);background:var(--paper);color:var(--ink);border:1px solid var(--line)}
+.syn-nav small{font:600 11.5px var(--body);color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.syn-nav .next{text-align:right;background:var(--hero);color:#fff;border-color:var(--hero)}
+.syn-nav .next small{color:var(--hero-kick)}
+.syn-note{font-size:13px;color:var(--muted);padding:12px 14px;border-radius:10px;background:var(--soft)}
+.syn-copy{font-size:12px;color:var(--muted)}
+</style>
+<script>try{var t=localStorage.getItem('synapsi-theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<div class="syn-sticky"><div class="syn-bar"><a href="index.html">&#8592; Διαδρομή</a><span>Μάθημα 25 από 41</span></div><script>try{sessionStorage.setItem('synapsi-from','25')}catch(e){}</script><nav id="nav" aria-label="Ενότητες"><div class="navin"><a href="#test-start" class="navtest">Σύντομο Τεστ</a><a href="#s-9-3">9.3</a><a href="#s-4-2">4.2</a><a href="#s-2">Αθροίσματα και μέγιστα</a><a href="#s-3">Αναζήτηση και ταξινόμηση</a><a href="#s-4">Ξεδίπλωμα σε μονοδιάστατο</a><a href="#s-5">Τετραγωνικοί πίνακες</a><a href="#s-6">Πολυδιάστατοι πίνακες</a><a href="#s-tools">Εργαλειοθήκη</a><a href="#s-solved">Λυμένα</a><a href="#s-cards">Κάρτες</a><a href="#s-ask">Ασκήσεις</a><a href="#s-hw">Για το σπίτι</a></div></nav></div>
+<main id="doc" lang="el">
+<section class="hero">
+<svg aria-hidden="true" class="deco" fill="none" stroke-width="2" viewbox="0 0 220 160">
+<rect height="30" width="36" x="30" y="25"></rect><rect height="30" width="36" x="66" y="25"></rect><rect height="30" width="36" x="102" y="25"></rect><rect height="30" width="36" x="138" y="25"></rect>
+<rect height="30" width="36" x="30" y="55"></rect><rect height="30" width="36" x="66" y="55"></rect><rect height="30" width="36" x="102" y="55"></rect><rect height="30" width="36" x="138" y="55"></rect>
+<rect height="30" width="36" x="30" y="85"></rect><rect height="30" width="36" x="66" y="85"></rect><rect height="30" width="36" x="102" y="85"></rect><rect height="30" width="36" x="138" y="85"></rect>
+<path d="M182 40 L205 40 M182 70 L205 70 M182 100 L205 100 M48 122 L48 145 M84 122 L84 145 M120 122 L120 145 M156 122 L156 145"></path>
+</svg>
+<div class="kicker">Μέρος Δ · Δομές δεδομένων και πίνακες</div>
+<h1>Δισδιάστατοι πίνακες</h1>
+<p class="sub">Θερμοκρασίες 30 ημερών για 10 πόλεις, εισπράξεις 7 ημερών για 10 κινηματογράφους, υπάλληλοι 12 γραφείων σε 5 ορόφους: δεδομένα που είναι από τη φύση τους <b>πίνακες με γραμμές και στήλες</b>. Μαθαίνουμε να τα γεμίζουμε ανά γραμμή ή ανά στήλη, να τα αθροίζουμε, να βρίσκουμε μέγιστα, να ψάχνουμε, να ταξινομούμε και να τα «ξεδιπλώνουμε» σε μονοδιάστατο πίνακα.</p>
+<div class="chips"><span class="chip">Βιβλίο §9.3 · σελ. 160–165</span><span class="chip">§3.3 Παράδειγμα 2</span><span class="chip">Οδηγίες Μελέτης §4.1–4.2, 4.5 Ασκ. 25.2, 25.3</span><span class="chip">6 διδακτικές ώρες</span></div>
+</section>
+<div class="goals">
+<h3>Στο τέλος του μαθήματος θα μπορείς να…</h3>
+<div>δηλώνεις δισδιάστατο πίνακα και εξηγείς <b>τι εκφράζει</b> κάθε διάσταση</div>
+<div>γεμίζεις και εμφανίζεις πίνακα <b>ανά γραμμή</b> ή <b>ανά στήλη</b></div>
+<div>υπολογίζεις αθροίσματα, μέσους όρους, μέγιστα και ελάχιστα <b>ανά γραμμή, ανά στήλη και συνολικά</b>, με θέση (i, j)</div>
+<div><b>αναζητάς</b> στοιχείο με σημαία και <b>ταξινομείς</b> κάθε γραμμή ή κάθε στήλη</div>
+<div>αντιγράφεις στοιχεία από δισδιάστατο σε <b>μονοδιάστατο</b> πίνακα και ανάποδα</div>
+<div>χειρίζεσαι <b>τετραγωνικούς</b> πίνακες (διαγώνιοι) και αναγνωρίζεις πότε χρειάζεται <b>τρισδιάστατος</b></div>
+</div>
+<div class="glance">
+<h3>Όλο το μάθημα με μια ματιά: γραμμές, στήλες και η «σειρά ανάγνωσης»</h3>
+<div class="figure">
+<svg aria-label="Δισδιάστατος πίνακας 3 επί 4 με αθροίσματα γραμμών και στηλών και αρίθμηση ανά γραμμή" role="img" style="min-width:0" viewbox="0 0 520 330">
+<text class="f-muted" font-size="17" text-anchor="middle" x="129.0" y="42">j = 1</text>
+<text class="f-muted" font-size="17" text-anchor="middle" x="207.0" y="42">j = 2</text>
+<text class="f-muted" font-size="17" text-anchor="middle" x="285.0" y="42">j = 3</text>
+<text class="f-muted" font-size="17" text-anchor="middle" x="363.0" y="42">j = 4</text>
+<text class="f-text" font-size="17" font-weight="700" text-anchor="middle" x="448" y="42">γραμμή</text>
+<text class="f-muted" font-size="17" text-anchor="end" x="78" y="91">i = 1</text>
+<rect class="f-paper st-ink" height="56" stroke-width="1.5" width="78" x="90" y="56"></rect>
+<text class="f-text" font-size="23" text-anchor="middle" x="129.0" y="93">12</text>
+<text class="f-muted" font-size="13" x="96" y="72">κ=1</text>
+<rect class="f-paper st-ink" height="56" stroke-width="1.5" width="78" x="168" y="56"></rect>
+<text class="f-text" font-size="23" text-anchor="middle" x="207.0" y="93">5</text>
+<text class="f-muted" font-size="13" x="174" y="72">κ=2</text>
+<rect class="f-paper st-ink" height="56" stroke-width="1.5" width="78" x="246" y="56"></rect>
+<text class="f-text" font-size="23" text-anchor="middle" x="285.0" y="93">8</text>
+<text class="f-muted" font-size="13" x="252" y="72">κ=3</text>
+<rect class="f-paper st-ink" height="56" stroke-width="1.5" width="78" x="324" y="56"></rect>
+<text class="f-text" font-size="23" text-anchor="middle" x="363.0" y="93">30</text>
+<text class="f-muted" font-size="13" x="330" y="72">κ=4</text>
+<rect class="f-teal st-ink" height="44" stroke-width="1.2" width="72" x="412" y="62"></rect>
+<text class="f-on" font-size="21" text-anchor="middle" x="448" y="92">55</text>
+<text class="f-muted" font-size="17" text-anchor="end" x="78" y="147">i = 2</text>
+<rect class="f-paper st-ink" height="56" stroke-width="1.5" width="78" x="90" y="112"></rect>
+<text class="f-text" font-size="23" text-anchor="middle" x="129.0" y="149">7</text>
+<text class="f-muted" font-size="13" x="96" y="128">κ=5</text>
+<rect class="f-paper st-ink" height="56" stroke-width="1.5" width="78" x="168" y="112"></rect>
+<text class="f-text" font-size="23" text-anchor="middle" x="207.0" y="149">19</text>
+<text class="f-muted" font-size="13" x="174" y="128">κ=6</text>
+<rect class="f-paper st-ink" height="56" stroke-width="1.5" width="78" x="246" y="112"></rect>
+<text class="f-text" font-size="23" text-anchor="middle" x="285.0" y="149">1</text>
+<text class="f-muted" font-size="13" x="252" y="128">κ=7</text>
+<rect class="f-paper st-ink" height="56" stroke-width="1.5" width="78" x="324" y="112"></rect>
+<text class="f-text" font-size="23" text-anchor="middle" x="363.0" y="149">22</text>
+<text class="f-muted" font-size="13" x="330" y="128">κ=8</text>
+<rect class="f-teal st-ink" height="44" stroke-width="1.2" width="72" x="412" y="118"></rect>
+<text class="f-on" font-size="21" text-anchor="middle" x="448" y="148">49</text>
+<text class="f-muted" font-size="17" text-anchor="end" x="78" y="203">i = 3</text>
+<rect class="f-paper st-ink" height="56" stroke-width="1.5" width="78" x="90" y="168"></rect>
+<text class="f-text" font-size="23" text-anchor="middle" x="129.0" y="205">15</text>
+<text class="f-muted" font-size="13" x="96" y="184">κ=9</text>
+<rect class="f-paper st-ink" height="56" stroke-width="1.5" width="78" x="168" y="168"></rect>
+<text class="f-text" font-size="23" text-anchor="middle" x="207.0" y="205">3</text>
+<text class="f-muted" font-size="13" x="174" y="184">κ=10</text>
+<rect class="f-paper st-ink" height="56" stroke-width="1.5" width="78" x="246" y="168"></rect>
+<text class="f-text" font-size="23" text-anchor="middle" x="285.0" y="205">11</text>
+<text class="f-muted" font-size="13" x="252" y="184">κ=11</text>
+<rect class="f-paper st-ink" height="56" stroke-width="1.5" width="78" x="324" y="168"></rect>
+<text class="f-text" font-size="23" text-anchor="middle" x="363.0" y="205">9</text>
+<text class="f-muted" font-size="13" x="330" y="184">κ=12</text>
+<rect class="f-teal st-ink" height="44" stroke-width="1.2" width="72" x="412" y="174"></rect>
+<text class="f-on" font-size="21" text-anchor="middle" x="448" y="204">38</text>
+<rect class="f-blue st-ink" height="44" stroke-width="1.2" width="66" x="96" y="234"></rect>
+<text class="f-on" font-size="21" text-anchor="middle" x="129.0" y="264">34</text>
+<rect class="f-blue st-ink" height="44" stroke-width="1.2" width="66" x="174" y="234"></rect>
+<text class="f-on" font-size="21" text-anchor="middle" x="207.0" y="264">27</text>
+<rect class="f-blue st-ink" height="44" stroke-width="1.2" width="66" x="252" y="234"></rect>
+<text class="f-on" font-size="21" text-anchor="middle" x="285.0" y="264">20</text>
+<rect class="f-blue st-ink" height="44" stroke-width="1.2" width="66" x="330" y="234"></rect>
+<text class="f-on" font-size="21" text-anchor="middle" x="363.0" y="264">61</text>
+<text class="f-text" font-size="17" font-weight="700" text-anchor="end" x="78" y="264">στήλη</text>
+<text class="f-text" font-size="21" font-weight="700" text-anchor="middle" x="448" y="264">142</text>
+<text class="f-muted" font-size="16" x="90" y="314">Ανά γραμμή: κ = (i − 1) · 4 + j</text>
+</svg>
+</div>
+<p class="small">Τα <b>πράσινα</b> είναι τα αθροίσματα των γραμμών (εξωτερικός βρόχος το i), τα <b>μπλε</b> των στηλών (εξωτερικός βρόχος το j), η γωνία το συνολικό άθροισμα (§3.3 Παράδειγμα 2, Μάθημα 19). Το κ στη γωνία κάθε κελιού είναι η σειρά με την οποία διαβάζεται το στοιχείο όταν γεμίζουμε <b>ανά γραμμή</b>. Έτσι αντιγράφεται και σε μονοδιάστατο πίνακα.</p>
+</div>
+<div class="sec" id="s-9-3"><span class="num">9.3</span><h2>Δύο δείκτες</h2><span class="ref">Βιβλίο σελ. 160–163</span></div>
+<p>Το βιβλίο ξεκινά από το γνωστό πρόβλημα των 30 θερμοκρασιών, αλλά τώρα για <b>10 πόλεις</b>: 300 τιμές συνολικά.</p>
+<div class="box def"><span aria-hidden="true" class="sos-av sa"></span>
+<div class="tag">Από το βιβλίο · απομνημόνευση</div>
+<p>Για να καθοριστεί κάθε στοιχείο δεν αρκεί μόνο ένας δείκτης, αλλά απαιτούνται δύο δείκτες, ο ένας για την ημέρα και ο δεύτερος για την πόλη. […] Για την επεξεργασία των θερμοκρασιών μπορεί να χρησιμοποιηθεί ένας <b>δισδιάστατος</b> πίνακας, στον οποίο ο <b>πρώτος δείκτης δείχνει τη γραμμή</b> (στο παράδειγμα την ημέρα) και ο <b>δεύτερος τη στήλη</b> (την πόλη). Το στοιχείο Θερμοκρασία[30,1] έχει την τιμή 27.</p>
+<p>Στη γενική περίπτωση κάθε στοιχείο του πίνακα είναι το στοιχείο Θερμοκρασία[i,j] και αναφέρεται στη θερμοκρασία στην i γραμμή και την j στήλη, όπου το i παίρνει τιμή από 1 έως 30 και το j από 1 έως 10. Ο πίνακας Θερμοκρασία είναι ένας δισδιάστατος πίνακας 30X10.</p>
+<p>«Η ανάγνωση, η επεξεργασία καθώς και η εκτύπωση των στοιχείων πολυδιάστατων πινάκων γίνεται πάντοτε από βρόχους, οι οποίοι υλοποιούνται στον προγραμματισμό με <b>εμφωλευμένες εντολές επανάληψης ΓΙΑ</b>.»</p>
+<p class="src">Σχολικό βιβλίο, §9.3</p>
+</div>
+<div class="grid g2" style="align-items:start">
+<div class="box plain" style="margin:0"><div class="tag">Δήλωση (Οδηγίες Μελέτης §4.1)</div>
+<pre class="code">ΜΕΤΑΒΛΗΤΕΣ
+  ΠΡΑΓΜΑΤΙΚΕΣ: Θερμοκρασία[30, 10]
+  ΧΑΡΑΚΤΗΡΕΣ: Β1[5, 3]</pre>
+<p>&lt;τύπος&gt;: Όνομα_πίνακα[πλήθος γραμμών, πλήθος στηλών]. «Όταν ορίζουμε τη θέση ενός δισδιάστατου πίνακα, πάντα γράφουμε πρώτα τη γραμμή και μετά τη στήλη.» Ο πίνακας 30 × 10 έχει 300 θέσεις, όλες του ίδιου τύπου.</p></div>
+<div class="box plain" style="margin:0"><div class="tag">Τι εκφράζει κάθε διάσταση;</div>
+<p>Οι οδηγίες ζητούν να αναδειχθεί «η σημασία της οργάνωσης των δεδομένων … και τι εκφράζει η κάθε διάσταση». Τα ίδια δεδομένα μπορούν να μπουν ως <span class="nw">ημέρες × πόλεις</span> (όπως το βιβλίο) ή <span class="nw">πόλεις × ημέρες.</span> Και τα δύο είναι σωστά. Αυτό που μετράει είναι να αποφασίσεις <b>μία φορά</b> και να το τηρείς σε όλο το πρόγραμμα. Συνήθως: <span class="nw">γραμμές = τα</span> «πρόσωπα» (μαθητές, καταστήματα, πόλεις), <span class="nw">στήλες = οι</span> μετρήσεις τους (μαθήματα, μήνες, ημέρες).</p></div>
+</div>
+<p>Με αυτόν τον πίνακα το βιβλίο λύνει το <b>Παράδειγμα 3</b>: μέση θερμοκρασία κάθε πόλης και, για κάθε πόλη, πόσες μέρες ήταν κάτω από τη δική της μέση. Είναι δύο περάσματα (Α3 του Μαθήματος 19) <b>ανά στήλη</b>. Το τρέξαμε στο Λυμένο 1 και βρήκαμε δύο μικρές αβλεψίες.</p>
+<div class="sec" id="s-4-2"><span class="num">4.2</span><h2>Ανά γραμμή ή ανά στήλη</h2><span class="ref">Οδηγίες Μελέτης §4.2</span></div>
+<p>«Στην περίπτωση αυτή μας ενδιαφέρει αν τα δεδομένα καταχωριστούν στον πίνακα ανά γραμμή ή ανά στήλη.» Η διαφορά είναι μόνο ποιος βρόχος είναι ο εξωτερικός:</p>
+<div class="grid g2" style="align-items:start">
+<div class="box plain" style="margin:0"><div class="tag">Ανά γραμμή</div>
+<pre class="code">ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 3
+  ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 4
+    ΔΙΑΒΑΣΕ Α[i, j]
+  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ
+ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ</pre>
+<p>«Όταν γεμίζει μία γραμμή, τότε συνεχίζει το γέμισμα από την αρχή της επόμενης γραμμής.» Σειρά: Α[1,1], Α[1,2], Α[1,3], Α[1,4], Α[2,1], …</p></div>
+<div class="box plain" style="margin:0"><div class="tag">Ανά στήλη</div>
+<pre class="code">ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 4
+  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 3
+    ΔΙΑΒΑΣΕ Α[i, j]
+  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ
+ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ</pre>
+<p>«Όταν γεμίζει μία στήλη, τότε συνεχίζει το γέμισμα από την αρχή της επόμενης στήλης.» Σειρά: Α[1,1], Α[2,1], Α[3,1], Α[1,2], …</p></div>
+</div>
+<p>Και στις δύο περιπτώσεις το στοιχείο εξακολουθεί να γράφεται <b>Α[i, j]</b>, γραμμή-στήλη. Αλλάζει μόνο η <b>σειρά</b> με την οποία ο χρήστης δίνει τις τιμές: αν τα δεδομένα έρχονται «μία πόλη τη φορά», γεμίζουμε τη στήλη της πόλης. Αν έρχονται «μία μέρα τη φορά», τη γραμμή της μέρας.</p>
+<div class="sec" id="s-2"><span class="num">Σ</span><h2>Αθροίσματα και μέγιστα</h2><span class="ref">Βιβλίο §9.3 Παράδειγμα 4</span></div>
+<p>Στο <b>Παράδειγμα 4</b> του βιβλίου διαβάζονται τα ονόματα 10 κινηματογράφων και οι εισπράξεις τους για 7 ημέρες. Χρειάζονται «δύο πίνακες. Ο πρώτος θα περιέχει μόνο τα ονόματα … μονοδιάστατος πίνακας χαρακτήρων με δέκα γραμμές. Ο δεύτερος θα περιέχει τις εισπράξεις … δισδιάστατος ακεραίων αριθμών με δέκα γραμμές, μία για κάθε κινηματογράφο και επτά στήλες, μία για κάθε ημέρα». Ο πίνακας Ονόματα είναι <b>παράλληλος</b> με τις γραμμές του πίνακα Εισπράξεις.</p>
+<div class="box def"><span aria-hidden="true" class="sos-av sb"></span>
+<div class="tag">Από το βιβλίο</div>
+<p>Προσέξτε τις διαφορές του δεύτερου και του τρίτου τμήματος. Και οι δύο χρησιμοποιούν δύο εμφωλευμένους βρόχους, ένα για τις γραμμές και ένα για τις στήλες αλλά σε διαφορετική σειρά.</p>
+<p class="src">Σχολικό βιβλίο, §9.3</p>
+</div>
+<div class="grid g2" style="align-items:start">
+<div class="box plain" style="margin:0"><div class="tag">Ανά γραμμή (κάθε κινηματογράφος)</div>
+<pre class="code">ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 10
+  Άθροισμα ← 0
+  ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 7
+    Άθροισμα ← Άθροισμα + Εισπράξεις[i, j]
+  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ
+  … (χρήση του αθροίσματος της γραμμής i)
+ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ</pre></div>
+<div class="box plain" style="margin:0"><div class="tag">Ανά στήλη (κάθε ημέρα)</div>
+<pre class="code">ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 7
+  Άθροισμα ← 0
+  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 10
+    Άθροισμα ← Άθροισμα + Εισπράξεις[i, j]
+  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ
+  … (χρήση του αθροίσματος της στήλης j)
+ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ</pre></div>
+</div>
+<p>Ο εξωτερικός βρόχος είναι αυτός που «μένει σταθερός» όσο αθροίζουμε. Ο μηδενισμός μπαίνει ανάμεσα στους δύο βρόχους (Π5 του Μαθήματος 24). Για το <b>μέγιστο</b> μιας γραμμής ή στήλης (Οδηγίες Μελέτης, Άσκ. 2 ix–x) ένας μόνο βρόχος αρκεί, με σταθερό τον άλλο δείκτη: <code>Max ← Α[1, 12]</code> και <code>ΓΙΑ i ΑΠΟ 2 ΜΕΧΡΙ 10</code> για τη 12η στήλη. Για το μέγιστο <b>όλου</b> του πίνακα, δύο βρόχοι και θέση με δύο μεταβλητές (Λυμένο 3).</p>
+<div class="sec" id="s-3"><span class="num">⌕</span><h2>Αναζήτηση και ταξινόμηση</h2><span class="ref">Οδηγίες Μελέτης §4.5 Άσκ. 2</span></div>
+<div class="grid g2" style="align-items:start">
+<div class="box plain" style="margin:0"><div class="tag">Αναζήτηση με σημαία</div>
+<p>Οι Οδηγίες Μελέτης (Άσκ. 2 xiii) ψάχνουν με δύο ΓΙΑ και εμφανίζουν <b>κάθε</b> θέση όπου βρίσκεται η τιμή. Αν θέλουμε να <b>σταματήσουμε</b> στην πρώτη (Σ1 του Μαθήματος 21), χρειάζονται δύο ΟΣΟ και μία σημαία που ελέγχεται <b>και στους δύο</b>. Ο δείκτης γραμμής αυξάνεται μόνο αν δεν βρέθηκε (Λυμένο 4).</p></div>
+<div class="box plain" style="margin:0"><div class="tag">Ταξινόμηση κάθε γραμμής ή στήλης</div>
+<p>Η φυσαλίδα του Μαθήματος 23, με <b>σταθερό</b> τον έναν δείκτη: για τη γραμμή gr, σύγκριση <code>Α[gr, j − 1]</code> με <code>Α[gr, j]</code>. Γύρω της ένας βρόχος <code>ΓΙΑ gr ΑΠΟ 1 ΜΕΧΡΙ 10</code>, άρα τρεις εμφωλευμένοι βρόχοι (Οδηγίες Μελέτης, Άσκ. 2 xiv). Για ταξινόμηση <b>γραμμών</b> με βάση ένα κλειδί (π.χ. το άθροισμά τους) ανταλλάσσονται ολόκληρες γραμμές (Άσκ. 12).</p></div>
+</div>
+<div class="sec" id="s-4"><span class="num">⇵</span><h2>Ξεδίπλωμα σε μονοδιάστατο</h2><span class="ref">Οδηγίες διδασκαλίας, ενότητα 28</span></div>
+<p>Οι οδηγίες ζητούν να παρουσιαστεί «η αντιγραφή στοιχείων από δισδιάστατο σε μονοδιάστατο πίνακα και ανάποδα». Δύο τρόποι για τη θέση στον μονοδιάστατο:</p>
+<div class="grid g2" style="align-items:start">
+<div class="box plain" style="margin:0"><div class="tag">Με μετρητή (όπως ο διαχωρισμός)</div>
+<pre class="code">κ ← 0
+ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Γ
+  ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Σ
+    κ ← κ + 1
+    Β[κ] ← Π[i, j]
+  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ
+ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ</pre>
+<p>Δουλεύει και όταν αντιγράφουμε <b>μόνο</b> κάποια στοιχεία (με ΑΝ πριν από το <span class="nw">κ ← κ + 1).</span></p></div>
+<div class="box plain" style="margin:0"><div class="tag">Με τύπο (ανά γραμμή, Σ στήλες)</div>
+<p>Από [i, j] σε κ: <b><span class="nw">κ = (i − 1) · Σ + j</span></b></p>
+<p>Από κ σε [i, j]: <b><span class="nw">i = (κ − 1) div Σ + 1</span></b>, <b><span class="nw">j = (κ − 1) mod Σ + 1</span></b></p>
+<p>Π.χ. <span class="nw">Σ = 4</span>: το Π[2, 3] είναι το Β[7]. Το Β[9] πηγαίνει στο Π[3, 1]. Με αυτούς τους τύπους ταξινομούμε <b>όλο</b> τον πίνακα: τον «ξεδιπλώνουμε», ταξινομούμε τον μονοδιάστατο και τον «ξαναδιπλώνουμε» (Λυμένο 6).</p></div>
+</div>
+<div class="sec" id="s-5"><span class="num">◪</span><h2>Τετραγωνικοί πίνακες</h2><span class="ref">Βιβλίο §3.3</span></div>
+<p>Όταν οι γραμμές είναι όσες οι στήλες (ν × ν), ο πίνακας λέγεται <b>τετραγωνικός</b> (Μάθημα 19) και έχει δύο διαγωνίους:</p>
+<div class="tablewrap"><table class="t"><tbody>
+<tr><th>Περιοχή</th><th>Συνθήκη για το Α[i, j]</th><th>Βρόχος</th></tr>
+<tr><td>Κύρια διαγώνιος</td><td><span class="nw">i = j</span></td><td><span class="ln cd"><code>ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ ν</code></span><span class="ln cd">Α[i, i]</span></td></tr>
+<tr><td>Δευτερεύουσα διαγώνιος</td><td><span class="nw">i + j = ν + 1</span></td><td><span class="ln cd"><code>ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ ν</code></span><span class="ln cd">Α[i, <span class="nw">ν + 1 − i]</span></span></td></tr>
+<tr><td>Πάνω από την κύρια</td><td><span class="nw">j &gt; i</span></td><td><code>ΓΙΑ j ΑΠΟ i + 1 ΜΕΧΡΙ ν</code></td></tr>
+<tr><td>Κάτω από την κύρια</td><td><span class="nw">j &lt; i</span></td><td><code>ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ i - 1</code></td></tr>
+<tr><td>Συμμετρικός πίνακας</td><td>Α[i, <span class="nw">j] = Α[j,</span> i] για κάθε i, j</td><td>ελέγχουμε μόνο <span class="nw">j &gt; i</span></td></tr>
+</tbody></table></div>
+<p class="small">Για τις διαγωνίους αρκεί <b>ένας</b> βρόχος, χωρίς ΑΝ. Η λύση με δύο βρόχους και <code>ΑΝ i = j</code> είναι σωστή αλλά κάνει ν² ελέγχους αντί για ν.</p>
+<details class="box trivia">
+<summary class="tag">Ήξερες ότι;</summary>
+<p>Κάθε ψηφιακή φωτογραφία είναι ένας δισδιάστατος πίνακας: κάθε στοιχείο (pixel) κρατά το χρώμα ενός σημείου. Η πρώτη ψηφιακή εικόνα σαρώθηκε το 1957 στο αμερικανικό Εθνικό Γραφείο Προτύπων από τον Russell Kirsch, στον υπολογιστή SEAC: ήταν μια φωτογραφία του τρίμηνου γιου του, Walden, σε πίνακα 176 × 176 ασπρόμαυρων pixels, περίπου 5 × 5 εκατοστά. Μια φωτογραφία κινητού σήμερα έχει δεκάδες εκατομμύρια pixels.</p>
+<p class="small"><b>1΄ συζήτηση:</b> Αν η εικόνα είναι πίνακας Π[176, 176] με τιμές 0 (μαύρο) ή 1 (άσπρο), τι κάνει ένα πρόγραμμα που εκτελεί <code>Π[i, j] ← 1 − Π[i, j]</code> για όλα τα i, j; Και τι κάνει ένα που ανταλλάσσει κάθε Π[i, j] με το Π[i, <span class="nw">177 − j]</span>;</p></details>
+<div class="sec" id="s-6"><span class="num">⧉</span><h2>Πολυδιάστατοι πίνακες</h2><span class="ref">Βιβλίο σελ. 162–163</span></div>
+<div class="box def"><span aria-hidden="true" class="sos-av sa"></span>
+<div class="tag">Από το βιβλίο</div>
+<p>Εκτός από μονοδιάστατους και δισδιάστατους πίνακες υπάρχουν πίνακες με περισσότερες διαστάσεις, τρισδιάστατοι, τετραδιάστατοι και γενικά πολυδιάστατοι, ανάλογα με τον αριθμό των δεικτών που χρησιμοποιούνται για τον καθορισμό των στοιχείων. Ωστόσο τα περισσότερα προβλήματα αντιμετωπίζονται με τη χρήση πινάκων μονοδιάστατων ή δισδιάστατων.</p>
+<p class="src">Σχολικό βιβλίο, §9.3</p>
+</div>
+<p>Στο παράδειγμα του βιβλίου, αν έχουμε θερμοκρασίες για κάθε πόλη, κάθε ημέρα <b>και κάθε έτος</b>, χρειάζονται τρεις δείκτες. Ένας τρισδιάστατος πίνακας είναι σαν μια «στοίβα» από δισδιάστατους, έναν για κάθε τιμή του πρώτου δείκτη:</p>
+<pre class="code">ΠΡΟΓΡΑΜΜΑ Τρισδιάστατος
+ΜΕΤΑΒΛΗΤΕΣ
+  ΑΚΕΡΑΙΕΣ: Β[2, 3, 4], ε, π, μ, σ
+ΑΡΧΗ
+  ΓΙΑ ε ΑΠΟ 1 ΜΕΧΡΙ 2
+    ΓΙΑ π ΑΠΟ 1 ΜΕΧΡΙ 3
+      ΓΙΑ μ ΑΠΟ 1 ΜΕΧΡΙ 4
+        Β[ε, π, μ] &lt;- 100 * ε + 10 * π + μ
+      ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ
+    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ
+  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ
+  σ &lt;- 0
+  ΓΙΑ μ ΑΠΟ 1 ΜΕΧΡΙ 4
+    σ &lt;- σ + Β[2, 3, μ]
+  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ
+  ΓΡΑΨΕ Β[1, 2, 3], σ
+ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ</pre>
+<p class="small">Εμφανίζει <b>123</b> (έτος 1, πόλη 2, μήνας 3) και <b>930</b> (= <span class="nw">231 + 232 + 233 + 234).</span> Οι οδηγίες ζητούν μόνο «απλή αναφορά» στους πολυδιάστατους. Οι ασκήσεις των εξετάσεων αφορούν δισδιάστατους.</p>
+<details class="box trivia">
+<summary class="tag">Ήξερες ότι;</summary>
+<p>Η FORTRAN 77, μια από τις γλώσσες που κυριαρχούσαν στους επιστημονικούς υπολογισμούς, επέτρεπε πίνακες έως <b>7 διαστάσεων</b>. Στην έκδοση Fortran 2008 το όριο ανέβηκε στις <b>15</b>. Σε προσομοιώσεις καιρού ή φυσικής ένα στοιχείο μπορεί να χρειάζεται τρεις συντεταγμένες χώρου, τον χρόνο και το είδος της μέτρησης: πέντε δείκτες.</p>
+<p class="small"><b>1΄ συζήτηση:</b> Πόσα στοιχεία έχει ένας πίνακας 10 × 10 × 10 × 10 × 10; Τι μας λέει αυτό για το μειονέκτημα «οι πίνακες απαιτούν μνήμη» του Μαθήματος 24;</p></details>
+<div class="sec" id="s-tools"><span class="num">⚙</span><h2>Η εργαλειοθήκη του δισδιάστατου</h2><span class="ref">ΔΠ1–ΔΠ10</span></div>
+<div class="tablewrap"><table class="t"><tbody>
+<tr><th>Μοτίβο</th><th>Σκελετός</th><th>Πρόσεξε</th></tr>
+<tr><td><b>ΔΠ1.</b> <span class="nw">Γέμισμα / εμφάνιση</span></td><td><span class="ln">ανά γραμμή:</span><span class="ln li">έξω το i</span><span class="ln li">ανά στήλη: έξω το j</span></td><td>πάντα Α[i, j]: γραμμή, στήλη</td></tr>
+<tr><td><b>ΔΠ2.</b> Άθροισμα κάθε γραμμής</td><td><span class="kvs"><span class="kv">ΓΙΑ i</span><span class="kv">σ ← 0</span><span class="kv">ΓΙΑ j</span><span class="kv">σ ← σ + Α[i, j]</span><span class="kv">μετά: ΓΡ[i] ← σ</span></span></td><td>μηδενισμός ανάμεσα στους βρόχους</td></tr>
+<tr><td><b>ΔΠ3.</b> Άθροισμα κάθε στήλης</td><td><span class="kvs"><span class="kv">ΓΙΑ j</span><span class="kv">σ ← 0</span><span class="kv">ΓΙΑ i</span><span class="kv">…</span></span></td><td>μέσος όρος στήλης: / πλήθος γραμμών</td></tr>
+<tr><td><b>ΔΠ4.</b> Μέγιστο μιας <span class="nw">γραμμής / στήλης</span></td><td><span class="ln cd"><span class="nw">Max ← Α[κ,</span> 1]</span><span class="ln cd">ΓΙΑ j ΑΠΟ 2 … Α[κ, j]</span></td><td>ένας βρόχος, σταθερός ο άλλος δείκτης</td></tr>
+<tr><td><b>ΔΠ5.</b> Μέγιστο όλου, με θέση</td><td><span class="ln cd"><span class="nw">Max ← Α[1,</span> 1], <span class="nw">mi ← 1,</span> <span class="nw">mj ← 1</span></span><span class="ln cd">δύο βρόχοι</span></td><td>δύο μεταβλητές θέσης, και οι δύο στο ίδιο ΑΝ</td></tr>
+<tr><td><b>ΔΠ6.</b> Αναζήτηση με σημαία</td><td><span class="ln cd">δύο ΟΣΟ με <code>βρέθηκε = ΨΕΥΔΗΣ</code></span><span class="ln cd"><span class="nw">j ← 1</span> πριν από τον εσωτερικό</span></td><td>το i αυξάνεται μόνο αν δεν βρέθηκε</td></tr>
+<tr><td><b>ΔΠ7.</b> Ταξινόμηση κάθε γραμμής</td><td><span class="ln cd">ΓΙΑ gr</span><span class="ln cd">φυσαλίδα στα Α[gr, <span class="nw">j − 1],</span> Α[gr, j]</span></td><td>τρεις εμφωλευμένοι βρόχοι</td></tr>
+<tr><td><b>ΔΠ8.</b> Ταξινόμηση γραμμών κατά κλειδί</td><td><span class="ln cd">φυσαλίδα στο κλειδί</span><span class="ln cd">ανταλλαγή όλης της γραμμής με ΓΙΑ κ</span></td><td>και των παράλληλων πινάκων</td></tr>
+<tr><td><b>ΔΠ9.</b> Δισδιάστατος ↔ μονοδιάστατος</td><td><span class="ln cd"><span class="nw">κ ← κ + 1</span></span><span class="ln cd">ή <span class="nw">κ = (i − 1) · Σ + j,</span> <span class="nw">i = (κ − 1) div Σ + 1,</span> <span class="nw">j = (κ − 1) mod Σ + 1</span></span></td><td>με <span class="nw">Σ = πλήθος</span> <b>στηλών</b></td></tr>
+<tr><td><b>ΔΠ10.</b> Διαγώνιοι</td><td><span class="kvs"><span class="kv">Α[i, i]</span><span class="kv">Α[i, ν + 1 − i]</span></span></td><td>μόνο σε τετραγωνικό. Ένας βρόχος</td></tr>
+</tbody></table></div>
+<div class="box trap"><span aria-hidden="true" class="sos-av sb"></span>
+<div class="tag">Παγίδες που κοστίζουν μονάδες</div>
+<ul class="tight">
+<li>Α[j, i] αντί για Α[i, j] όταν ο εξωτερικός βρόχος είναι το j: ο δείκτης γράφεται πάντα γραμμή-στήλη, όποια κι αν είναι η σειρά των βρόχων.</li>
+<li>Μηδενισμός του αθροιστή έξω από τον εξωτερικό βρόχο (Μάθημα 24, Δραστηριότητα 4).</li>
+<li>Μέγιστο με αρχική τιμή 0 σε δεδομένα που μπορεί να είναι αρνητικά (θερμοκρασίες).</li>
+<li>Μέγιστο όλου του πίνακα με μία μόνο μεταβλητή θέσης: χρειάζονται δύο (γραμμή, στήλη).</li>
+<li>Μετά από διπλό ΓΙΑ, τα i, j <b>δεν</b> δείχνουν το τελευταίο στοιχείο (είναι εκτός ορίων). Μην τα χρησιμοποιείς στο ΓΡΑΨΕ μετά τον βρόχο.</li>
+<li>Στον τύπο <span class="nw">κ = (i − 1) · Σ + j</span> το Σ είναι το πλήθος των στηλών, όχι των γραμμών.</li>
+</ul>
+</div>
+<div class="box def"><span aria-hidden="true" class="sos-av sa"></span>
+<div class="tag">Σύνοψη</div>
+<p><b>Δισδιάστατος πίνακας:</b> στοιχεία ίδιου τύπου με δύο δείκτες. Πρώτος η γραμμή, δεύτερος η στήλη. Επεξεργασία με εμφωλευμένα ΓΙΑ.</p>
+<p><b>Ανά γραμμή / ανά στήλη:</b> αλλάζει ποιος βρόχος είναι ο εξωτερικός.</p>
+<p><b>Επεξεργασίες:</b> αθροίσματα και μέσοι όροι γραμμών/στηλών/όλου, μέγιστο και ελάχιστο με θέση, αναζήτηση, ταξινόμηση γραμμών ή στηλών, αντιγραφή σε/από μονοδιάστατο.</p>
+<p><b>Τετραγωνικός:</b> κύρια <span class="nw">(i = j)</span> και δευτερεύουσα <span class="nw">(i + j = ν + 1)</span> διαγώνιος.</p>
+<p><b>Πολυδιάστατοι:</b> τρεις ή περισσότεροι δείκτες. Τα περισσότερα προβλήματα λύνονται με μονοδιάστατους ή δισδιάστατους.</p>
+</div>
+
+<section class="solved-wrap">
+<div class="sec" id="s-solved"><span class="num">✔</span><h2>Λυμένα παραδείγματα βήμα-βήμα</h2></div>
+<div class="box solved" id="sol-1">
+<div class="tag">Λυμένο 1 · Ελέγχουμε το Παράδειγμα 3 (θερμοκρασίες 10 πόλεων)</div>
+<p>Το Παράδειγμα 3 της θεωρίας υπολογίζει τη μέση θερμοκρασία κάθε πόλης (30 ημέρες × 10 πόλεις) και, για κάθε πόλη, πόσες ημέρες η θερμοκρασία ήταν κατώτερη από τη μέση της. Να εκτελεστεί, να ελεγχθεί η έξοδος και να διορθωθεί ό,τι χρειάζεται.</p>
+<pre class="code">ΠΡΟΓΡΑΜΜΑ Θερμοκρασίες_2
+ΜΕΤΑΒΛΗΤΕΣ
+  ΠΡΑΓΜΑΤΙΚΕΣ: Θερμοκρασία[30, 10], Μέση[10]
+  ΑΚΕΡΑΙΕΣ: i, j, Ημέρες, Σύνολο
+ΑΡΧΗ
+  ! Εισαγωγή δεδομένων
+  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 30
+    ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 10
+      ΓΡΑΨΕ 'Δώσε τη θερμοκρασία', i, j
+      ΔΙΑΒΑΣΕ Θερμοκρασία[i, j]
+    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ
+  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ
+  ! Υπολογισμοί
+  ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 10
+    Σύνολο &lt;- 0
+    ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 30
+      Σύνολο &lt;- Σύνολο + Θερμοκρασία[i, j]
+    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ
+    Μέση[j] &lt;- Σύνολο / 30
+  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ
+  ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 10
+    Ημέρες &lt;- 0
+    ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 30
+      ΑΝ Θερμοκρασία[i, j] &lt; Μέση[j] ΤΟΤΕ
+        Ημέρες &lt;- Ημέρες + 1
+      ΤΕΛΟΣ_ΑΝ
+    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ
+    ΓΡΑΨΕ 'Μέση Θερμοκρασία', i, 'Πόλης:', Μέση[j]
+    ΓΡΑΨΕ 'Ημέρες με μικρότερη θερμοκρασία', Ημέρες
+  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ
+ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ</pre>
+<div class="steps">
+<div class="step"><span class="stepn">1</span><div><b>Κατανοώ.</b> Γραμμές οι ημέρες (i), στήλες οι πόλεις (j). Για κάθε πόλη: άθροισμα της <b>στήλης</b> της (ΔΠ3), μέση, και 2ο πέρασμα στην ίδια στήλη.</div></div>
+<div class="step"><span class="stepn">2</span><div><b>Αναλύω.</b> Τρέξαμε το πρόγραμμα με 300 ακέραιες θερμοκρασίες (18 έως 34). Δούλεψε, αλλά κάθε γραμμή εξόδου έγραφε «Μέση Θερμοκρασία <b>31</b> Πόλης». Μετά το τρέξαμε με θερμοκρασίες με δεκαδικά (π.χ. 25.5) και σταμάτησε: «Η Σύνολο είναι ΑΚΕΡΑΙΑ και δεν δέχεται τιμή τύπου ΠΡΑΓΜΑΤΙΚΗ».</div></div>
+<div class="step"><span class="stepn">3</span><div><b>Γράφω.</b> Δύο μικρές αβλεψίες του βιβλίου: (α) στο ΓΡΑΨΕ χρησιμοποιείται το <b>i</b>, που μετά τον εσωτερικό βρόχο έχει την τιμή 31. Ο αριθμός της πόλης είναι το <b>j</b> (η εκδοχή Pascal του βιβλίου έχει το ίδιο: ave[i]). (β) Ο αθροιστής Σύνολο δηλώνεται ΑΚΕΡΑΙΑ ενώ αθροίζει ΠΡΑΓΜΑΤΙΚΕΣ τιμές. Πρέπει να δηλωθεί ΠΡΑΓΜΑΤΙΚΗ.
+<pre class="code">ΠΡΟΓΡΑΜΜΑ Θερμοκρασίες_2
+ΜΕΤΑΒΛΗΤΕΣ
+  ΠΡΑΓΜΑΤΙΚΕΣ: Θερμοκρασία[30, 10], Μέση[10], Σύνολο
+  ΑΚΕΡΑΙΕΣ: i, j, Ημέρες
+ΑΡΧΗ
+  ! Εισαγωγή δεδομένων
+  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 30
+    ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 10
+      ΓΡΑΨΕ 'Δώσε τη θερμοκρασία', i, j
+      ΔΙΑΒΑΣΕ Θερμοκρασία[i, j]
+    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ
+  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ
+  ! Υπολογισμοί
+  ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 10
+    Σύνολο &lt;- 0
+    ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 30
+      Σύνολο &lt;- Σύνολο + Θερμοκρασία[i, j]
+    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ
+    Μέση[j] &lt;- Σύνολο / 30
+  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ
+  ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 10
+    Ημέρες &lt;- 0
+    ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 30
+      ΑΝ Θερμοκρασία[i, j] &lt; Μέση[j] ΤΟΤΕ
+        Ημέρες &lt;- Ημέρες + 1
+      ΤΕΛΟΣ_ΑΝ
+    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ
+    ΓΡΑΨΕ 'Μέση Θερμοκρασία', j, 'ης πόλης:', Μέση[j]
+    ΓΡΑΨΕ 'Ημέρες με μικρότερη θερμοκρασία', Ημέρες
+  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ
+ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ</pre></div></div>
+<div class="step"><span class="stepn">4</span><div><span class="ln"><b>Ελέγχω.</b> Τώρα:</span><span class="ln li">«Μέση Θερμοκρασία 1 ης πόλης: 27.53</span><span class="ln li">Ημέρες με μικρότερη θερμοκρασία 14», κ.ο.κ. για τις 10 πόλεις. Το λάθος (α) είναι λογικό λάθος που «κρύβεται» αν δεν διαβάσουμε προσεκτικά την έξοδο. Το (β) φαίνεται μόνο με δεδομένα που έχουν δεκαδικά. Δίδαγμα (Μάθημα 15): ελέγχουμε με δεδομένα που καλύπτουν όλους τους τύπους εισόδου που επιτρέπει η εκφώνηση.</span></div></div>
+</div>
+</div>
+<div class="box solved" id="sol-2">
+<div class="tag">Λυμένο 2 · Οι κινηματογράφοι (Παράδειγμα 4)</div>
+<p><span class="ln">Να γραφτεί πρόγραμμα που:</span><span class="ln">α) διαβάζει τα ονόματα δέκα κινηματογράφων και τις εισπράξεις τους για κάθε ημέρα μιας εβδομάδας</span><span class="ln">β) υπολογίζει και εμφανίζει το άθροισμα των εισπράξεων κάθε κινηματογράφου και τον κινηματογράφο με τη μέγιστη συνολική είσπραξη</span><span class="ln">γ) το ίδιο για κάθε ημέρα.</span></p>
+<div class="steps">
+<div class="step"><span class="stepn">1</span><div><b>Κατανοώ.</b> Ονόματα (χαρακτήρες) και εισπράξεις (ακέραιοι) έχουν διαφορετικό τύπο: πίνακας Ονόματα[10] παράλληλος με τις γραμμές του Εισπράξεις[10, 7].</div></div>
+<div class="step"><span class="stepn">2</span><div><span class="ln"><b>Αναλύω.</b> Τρία τμήματα, όπως λέει το βιβλίο:</span><span class="ln li">ανάγνωση (για κάθε κινηματογράφο, το όνομα και μετά οι 7 εισπράξεις του: ανά γραμμή)</span><span class="ln li">αθροίσματα γραμμών με μέγιστο (ΔΠ2)</span><span class="ln li">αθροίσματα στηλών με μέγιστο (ΔΠ3). Το μέγιστο υπολογίζεται <b>πάνω στα αθροίσματα</b>, μέσα στον εξωτερικό βρόχο, αμέσως μόλις βρεθεί κάθε άθροισμα.</span></div></div>
+<div class="step"><span class="stepn">3</span><div><b>Γράφω.</b> Το πρόγραμμα του βιβλίου:
+<pre class="code">ΠΡΟΓΡΑΜΜΑ Κινηματογράφοι
+ΜΕΤΑΒΛΗΤΕΣ
+  ΑΚΕΡΑΙΕΣ: Εισπράξεις[10, 7], i, j, Άθροισμα, Μέγιστο, Θέση
+  ΧΑΡΑΚΤΗΡΕΣ: Ονόματα[10]
+ΑΡΧΗ
+  ! Εισαγωγή δεδομένων και εκχώρησή τους σε δύο πίνακες
+  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 10
+    ΓΡΑΨΕ 'Δώσε το όνομα του ', i, ' κινηματογράφου'
+    ΔΙΑΒΑΣΕ Ονόματα[i]
+    ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 7
+      ΓΡΑΨΕ 'Δώσε την ', j, '-η είσπραξη'
+      ΔΙΑΒΑΣΕ Εισπράξεις[i, j]
+    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ
+  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ
+  ! Άθροισμα των στοιχείων του πίνακα Εισπράξεις ανά γραμμή
+  ! και υπολογισμός του μέγιστου αθροίσματος
+  Μέγιστο &lt;- 0
+  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 10
+    Άθροισμα &lt;- 0
+    ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 7
+      Άθροισμα &lt;- Άθροισμα + Εισπράξεις[i, j]
+    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ
+    ΓΡΑΨΕ 'Συνολ. είσπραξη ', Ονόματα[i], '=', Άθροισμα
+    ΑΝ Μέγιστο &lt; Άθροισμα ΤΟΤΕ
+      Μέγιστο &lt;- Άθροισμα
+      Θέση &lt;- i
+    ΤΕΛΟΣ_ΑΝ
+  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ
+  ΓΡΑΨΕ 'Μέγ. συνολ. είσπραξη ', Μέγιστο, ' στον ', Ονόματα[Θέση]
+  ! Άθροισμα των στοιχείων του πίνακα Εισπράξεις ανά στήλη
+  ! και υπολογισμός του μέγιστου αθροίσματος
+  Μέγιστο &lt;- 0
+  ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 7
+    Άθροισμα &lt;- 0
+    ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 10
+      Άθροισμα &lt;- Άθροισμα + Εισπράξεις[i, j]
+    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ
+    ΓΡΑΨΕ 'Συνολ. είσπραξη ', j, '-ης ημέρας = ', Άθροισμα
+    ΑΝ Μέγιστο &lt; Άθροισμα ΤΟΤΕ
+      Μέγιστο &lt;- Άθροισμα
+      Θέση &lt;- j
+    ΤΕΛΟΣ_ΑΝ
+  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ
+  ΓΡΑΨΕ 'Μέγ. συν. είσπραξη ', Μέγιστο, ' την ', Θέση, '-η ημέρα'
+ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ</pre></div></div>
+<div class="step"><span class="stepn">4</span><div><span class="ln"><b>Ελέγχω</b> με τυχαίες εισπράξεις 200–900:</span><span class="ln li">σύνολα 3201, 3044, 3684, 3211, 4089, 4175, 3535, <b>4202</b>, 3327, 4009, άρα μέγιστο ο 8ος (Ριβιέρα)</span><span class="ln li">ημέρες 5193, 4718, <b>6097</b>, 5760, 4549, 5104, 5056, άρα η 3η</span><span class="ln">Το βιβλίο δίνει αρχική τιμή <code>Μέγιστο ← 0</code>. Εδώ είναι σωστό, γιατί οι εισπράξεις δεν είναι αρνητικές. Η ασφαλής εναλλακτική (Α10) είναι να ξεκινά από το άθροισμα της 1ης γραμμής.</span></div></div>
+</div>
+</div>
+<div class="box solved" id="sol-3">
+<div class="tag">Λυμένο 3 · Το κτίριο γραφείων (Οδηγίες Μελέτης, Άσκ. 3)</div>
+<p>Ένα κτίριο έχει 5 ορόφους με 12 γραφεία ανά όροφο. Σε πίνακα ΚΤ_ΓΡ[5, 12] (κάθε γραμμή ένας όροφος) αποθηκεύεται το πλήθος των υπαλλήλων κάθε γραφείου. Να γραφτεί πρόγραμμα που διαβάζει τα πλήθη, εμφανίζει το γραφείο (αριθμό και όροφο) με τους περισσότερους και με τους λιγότερους υπαλλήλους (θεωρούνται μοναδικά), τους υπαλλήλους ανά όροφο και το σύνολο.</p>
+<div class="steps">
+<div class="step"><span class="stepn">1</span><div><b>Κατανοώ.</b> «Ο κάθε όροφος εκφράζει γραμμή»: γέμισμα ανά γραμμή. Το «γραφείο» είναι η στήλη j, ο «όροφος» η γραμμή i.</div></div>
+<div class="step"><span class="stepn">2</span><div><b>Αναλύω.</b> Μέγιστο και ελάχιστο όλου του πίνακα με θέση (ΔΠ5): τέσσερις μεταβλητές θέσης. Αθροίσματα γραμμών σε πίνακα ΑΘ_ΟΡ[5], «μονοδιάστατο και παράλληλο, ως προς τις γραμμές», και το σύνολο ως άθροισμα του ΑΘ_ΟΡ. Προσθέσαμε έλεγχο ότι τα πλήθη δεν είναι αρνητικά.</div></div>
+<div class="step"><span class="stepn">3</span><div><b>Γράφω.</b>
+<pre class="code">ΠΡΟΓΡΑΜΜΑ Κτίριο_Γραφείων
+ΜΕΤΑΒΛΗΤΕΣ
+  ΑΚΕΡΑΙΕΣ: ΚΤ_ΓΡ[5, 12], ΑΘ_ΟΡ[5], i, j, Min, Max
+  ΑΚΕΡΑΙΕΣ: Min_i, Min_j, Max_i, Max_j, sum
+ΑΡΧΗ
+  ! i. γέμισμα ανά γραμμή (όροφο)
+  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 5
+    ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 12
+      ΑΡΧΗ_ΕΠΑΝΑΛΗΨΗΣ
+        ΔΙΑΒΑΣΕ ΚΤ_ΓΡ[i, j]
+      ΜΕΧΡΙΣ_ΟΤΟΥ ΚΤ_ΓΡ[i, j] &gt;= 0
+    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ
+  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ
+  ! ii. ελάχιστο και μέγιστο με τη θέση τους (γραμμή, στήλη)
+  Min &lt;- ΚΤ_ΓΡ[1, 1]
+  Min_i &lt;- 1
+  Min_j &lt;- 1
+  Max &lt;- ΚΤ_ΓΡ[1, 1]
+  Max_i &lt;- 1
+  Max_j &lt;- 1
+  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 5
+    ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 12
+      ΑΝ ΚΤ_ΓΡ[i, j] &lt; Min ΤΟΤΕ
+        Min &lt;- ΚΤ_ΓΡ[i, j]
+        Min_i &lt;- i
+        Min_j &lt;- j
+      ΤΕΛΟΣ_ΑΝ
+      ΑΝ ΚΤ_ΓΡ[i, j] &gt; Max ΤΟΤΕ
+        Max &lt;- ΚΤ_ΓΡ[i, j]
+        Max_i &lt;- i
+        Max_j &lt;- j
+      ΤΕΛΟΣ_ΑΝ
+    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ
+  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ
+  ΓΡΑΨΕ 'Περισσότεροι:', Max, 'στο γραφείο', Max_j, 'του ορόφου', Max_i
+  ΓΡΑΨΕ 'Λιγότεροι:', Min, 'στο γραφείο', Min_j, 'του ορόφου', Min_i
+  ! iii. υπάλληλοι ανά όροφο, iv. σύνολο
+  sum &lt;- 0
+  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 5
+    ΑΘ_ΟΡ[i] &lt;- 0
+    ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 12
+      ΑΘ_ΟΡ[i] &lt;- ΑΘ_ΟΡ[i] + ΚΤ_ΓΡ[i, j]
+    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ
+    ΓΡΑΨΕ 'Όροφος', i, ':', ΑΘ_ΟΡ[i]
+    sum &lt;- sum + ΑΘ_ΟΡ[i]
+  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ
+  ΓΡΑΨΕ 'Σύνολο υπαλλήλων:', sum
+ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ</pre></div></div>
+<div class="step"><span class="stepn">4</span><div><span class="ln"><b>Ελέγχω.</b> Με δεδομένα δοκιμής (και ένα −1 που απορρίπτεται):</span><span class="ln li">περισσότεροι <b>32</b> στο γραφείο 3 του 3ου ορόφου</span><span class="ln li">λιγότεροι <b>1</b> στο γραφείο 10 του 1ου</span><span class="ln li">όροφοι 59, 77, 117, 67, 81</span><span class="ln li">σύνολο <b>401</b> (= <span class="nw">59 + 77 + 117 + 67 + 81</span> ✓). Το σύνολο θα μπορούσε να βρεθεί και αθροίζοντας ξανά όλο τον πίνακα. Με το ΑΘ_ΟΡ γλιτώνουμε 60 προσθέσεις.</span></div></div>
+</div>
+</div>
+<div class="box solved" id="sol-4">
+<div class="tag">Λυμένο 4 · Αναζήτηση: σε ποια θέση κάθεται;</div>
+<p>Σε μια μικρή αίθουσα θεάτρου με 4 σειρές των 6 θέσεων, ο πίνακας ΚΡ[4, 6] έχει σε κάθε θέση το όνομα της κράτησης ή «-» αν είναι ελεύθερη. Να γραφτεί πρόγραμμα που διαβάζει ένα όνομα και εμφανίζει τη σειρά και τη θέση της <b>πρώτης</b> θέσης με αυτό το όνομα (ανά σειρά), ή μήνυμα αν δεν υπάρχει.</p>
+<div class="steps">
+<div class="step"><span class="stepn">1</span><div><b>Κατανοώ.</b> Σειριακή αναζήτηση (Μάθημα 21), αλλά σε δύο διαστάσεις: σταματάμε μόλις βρεθεί, και θέλουμε <b>και τους δύο</b> δείκτες.</div></div>
+<div class="step"><span class="stepn">2</span><div><b>Αναλύω.</b> ΔΠ6: εξωτερικό ΟΣΟ για τις σειρές και εσωτερικό για τις θέσεις, και τα δύο με <code>βρέθηκε = ΨΕΥΔΗΣ</code>. Το j γίνεται 1 στην αρχή κάθε σειράς. Το i αυξάνεται <b>μόνο αν δεν βρέθηκε</b>, αλλιώς μετά τον βρόχο θα έδειχνε την επόμενη σειρά.</div></div>
+<div class="step"><span class="stepn">3</span><div><b>Γράφω.</b>
+<pre class="code">ΠΡΟΓΡΑΜΜΑ Κράτηση
+ΣΤΑΘΕΡΕΣ
+  Σ = 4
+  Θ = 6
+ΜΕΤΑΒΛΗΤΕΣ
+  ΧΑΡΑΚΤΗΡΕΣ: ΚΡ[Σ, Θ], όνομα
+  ΑΚΕΡΑΙΕΣ: i, j
+  ΛΟΓΙΚΕΣ: βρέθηκε
+ΑΡΧΗ
+  ! κάθε θέση έχει το όνομα της κράτησης ή '-' αν είναι ελεύθερη
+  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Σ
+    ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Θ
+      ΔΙΑΒΑΣΕ ΚΡ[i, j]
+    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ
+  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ
+  ΓΡΑΨΕ 'Όνομα κράτησης:'
+  ΔΙΑΒΑΣΕ όνομα
+  βρέθηκε &lt;- ΨΕΥΔΗΣ
+  i &lt;- 1
+  ΟΣΟ i &lt;= Σ ΚΑΙ βρέθηκε = ΨΕΥΔΗΣ ΕΠΑΝΑΛΑΒΕ
+    j &lt;- 1
+    ΟΣΟ j &lt;= Θ ΚΑΙ βρέθηκε = ΨΕΥΔΗΣ ΕΠΑΝΑΛΑΒΕ
+      ΑΝ ΚΡ[i, j] = όνομα ΤΟΤΕ
+        βρέθηκε &lt;- ΑΛΗΘΗΣ
+      ΑΛΛΙΩΣ
+        j &lt;- j + 1
+      ΤΕΛΟΣ_ΑΝ
+    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ
+    ΑΝ βρέθηκε = ΨΕΥΔΗΣ ΤΟΤΕ
+      i &lt;- i + 1
+    ΤΕΛΟΣ_ΑΝ
+  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ
+  ΑΝ βρέθηκε = ΑΛΗΘΗΣ ΤΟΤΕ
+    ΓΡΑΨΕ όνομα, ': σειρά', i, ', θέση', j
+  ΑΛΛΙΩΣ
+    ΓΡΑΨΕ 'Δεν υπάρχει κράτηση με όνομα', όνομα
+  ΤΕΛΟΣ_ΑΝ
+ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ</pre></div></div>
+<div class="step"><span class="stepn">4</span><div><span class="ln"><b>Ελέγχω.</b></span><span class="ln li">Ελένη: σειρά 2, θέση 2</span><span class="ln li">Μαρία: σειρά 3, θέση 5</span><span class="ln li">Σοφία: δεν υπάρχει</span><span class="ln li">Άννα (υπάρχει στις θέσεις [1, 1] και [3, 3]): σειρά 1, θέση 1</span><span class="ln">Με δύο ΓΙΑ, όπως στις Οδηγίες Μελέτης, θα εμφανίζονταν όλες οι θέσεις της Άννας (κι αυτό είναι χρήσιμο, αν το ζητά η εκφώνηση).</span></div></div>
+</div>
+</div>
+<div class="box solved" id="sol-5">
+<div class="tag">Λυμένο 5 · Οι κριτές: ταξινόμηση κάθε γραμμής</div>
+<p>Σε έναν αγώνα καταδύσεων 4 αθλητές βαθμολογούνται από 5 κριτές. Ο τελικός βαθμός κάθε αθλητή είναι ο μέσος όρος των βαθμών του, <b>αφού αφαιρεθούν</b> ο μεγαλύτερος και ο μικρότερος. Να γραφτεί πρόγραμμα που διαβάζει ονόματα και βαθμούς και εμφανίζει τον τελικό βαθμό κάθε αθλητή και τον νικητή.</p>
+<div class="steps">
+<div class="step"><span class="stepn">1</span><div><b>Κατανοώ.</b> <span class="nw">Γραμμή = αθλητής,</span> <span class="nw">στήλη = κριτής.</span> Το «χωρίς τον μεγαλύτερο και τον μικρότερο» γίνεται εύκολο αν κάθε γραμμή είναι ταξινομημένη: τότε είναι στις θέσεις 1 και 5.</div></div>
+<div class="step"><span class="stepn">2</span><div><b>Αναλύω.</b> ΔΠ7: για κάθε γραμμή α, φυσαλίδα στα Β[α, <span class="nw">j − 1],</span> Β[α, j]. Μετά άθροισμα των θέσεων 2 έως <span class="nw">Κ − 1</span> και διαίρεση με <span class="nw">Κ − 2.</span> Ο νικητής: μέγιστο με θέση στον πίνακα ΤΕΛ, παράλληλο με το ΟΝ.</div></div>
+<div class="step"><span class="stepn">3</span><div><b>Γράφω.</b>
+<pre class="code">ΠΡΟΓΡΑΜΜΑ Κριτές
+ΣΤΑΘΕΡΕΣ
+  Α = 4
+  Κ = 5
+ΜΕΤΑΒΛΗΤΕΣ
+  ΧΑΡΑΚΤΗΡΕΣ: ΟΝ[Α]
+  ΠΡΑΓΜΑΤΙΚΕΣ: Β[Α, Κ], ΤΕΛ[Α], τ, σ
+  ΑΚΕΡΑΙΕΣ: α, i, j, καλ
+ΑΡΧΗ
+  ΓΙΑ α ΑΠΟ 1 ΜΕΧΡΙ Α
+    ΔΙΑΒΑΣΕ ΟΝ[α]
+    ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Κ
+      ΔΙΑΒΑΣΕ Β[α, j]
+    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ
+  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ
+  ! ταξινόμηση ΚΑΘΕ γραμμής (αύξουσα) με φυσαλίδα
+  ΓΙΑ α ΑΠΟ 1 ΜΕΧΡΙ Α
+    ΓΙΑ i ΑΠΟ 2 ΜΕΧΡΙ Κ
+      ΓΙΑ j ΑΠΟ Κ ΜΕΧΡΙ i ΜΕ_ΒΗΜΑ -1
+        ΑΝ Β[α, j - 1] &gt; Β[α, j] ΤΟΤΕ
+          τ &lt;- Β[α, j - 1]
+          Β[α, j - 1] &lt;- Β[α, j]
+          Β[α, j] &lt;- τ
+        ΤΕΛΟΣ_ΑΝ
+      ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ
+    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ
+  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ
+  ! τελικός βαθμός: μέσος όρος χωρίς τον μικρότερο (θέση 1) και τον μεγαλύτερο (θέση Κ)
+  καλ &lt;- 1
+  ΓΙΑ α ΑΠΟ 1 ΜΕΧΡΙ Α
+    σ &lt;- 0
+    ΓΙΑ j ΑΠΟ 2 ΜΕΧΡΙ Κ - 1
+      σ &lt;- σ + Β[α, j]
+    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ
+    ΤΕΛ[α] &lt;- σ / (Κ - 2)
+    ΓΡΑΨΕ ΟΝ[α], ':', ΤΕΛ[α]
+    ΑΝ ΤΕΛ[α] &gt; ΤΕΛ[καλ] ΤΟΤΕ
+      καλ &lt;- α
+    ΤΕΛΟΣ_ΑΝ
+  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ
+  ΓΡΑΨΕ 'Νικητής:', ΟΝ[καλ]
+ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ</pre></div></div>
+<div class="step"><span class="stepn">4</span><div><span class="ln"><b>Ελέγχω.</b></span><span class="ln li">Άννα 8.5, 9.2, 8.8, 9.9, 9.0: <span class="nw">(8.8 + 9.0 + 9.2) / 3</span> = <b>9</b></span><span class="ln li">Βασίλης: <b>9.4</b> (ο 7.0 δεν μετράει)</span><span class="ln li">Γιώργος: 8.2</span><span class="ln li">Δανάη: 9.1 (ο 6.5 δεν μετράει)</span><span class="ln">Νικητής ο <b>Βασίλης</b>. Χωρίς τον κανόνα θα νικούσε η Άννα (μέσος όρος 9.08 έναντι 8.96 του Βασίλη): ένας μόνο «ακραίος» κριτής (7.0) θα άλλαζε το αποτέλεσμα. Αυτό ακριβώς αποτρέπει ο κανόνας.</span></div></div>
+</div>
+</div>
+<div class="box solved" id="sol-6">
+<div class="tag">Λυμένο 6 · Ταξινόμηση όλου του πίνακα μέσω μονοδιάστατου</div>
+<p>Να γραφτεί πρόγραμμα που διαβάζει έναν πίνακα Π[3, 4] και τον ξαναγράφει ώστε, διαβάζοντάς τον ανά γραμμή, τα στοιχεία να είναι σε αύξουσα σειρά.</p>
+<div class="steps">
+<div class="step"><span class="stepn">1</span><div><b>Κατανοώ.</b> Δεν αρκεί να ταξινομηθεί κάθε γραμμή χωριστά: το μικρότερο στοιχείο μπορεί να είναι στην 3η γραμμή και πρέπει να πάει στο Π[1, 1].</div></div>
+<div class="step"><span class="stepn">2</span><div><span class="ln"><b>Αναλύω.</b> Τρία βήματα (ΔΠ9):</span><span class="ln li">«ξεδίπλωμα» σε Β[12] ανά γραμμή με μετρητή</span><span class="ln li">φυσαλίδα στον Β</span><span class="ln li">«ξαναδίπλωμα» με τους τύπους <span class="nw">i = (κ − 1) div 4 + 1,</span> <span class="nw">j = (κ − 1) mod 4 + 1.</span></span></div></div>
+<div class="step"><span class="stepn">3</span><div><b>Γράφω.</b>
+<pre class="code">ΠΡΟΓΡΑΜΜΑ Ταξινόμηση_όλου
+ΣΤΑΘΕΡΕΣ
+  Γ = 3
+  Σ = 4
+  Ν = 12
+ΜΕΤΑΒΛΗΤΕΣ
+  ΑΚΕΡΑΙΕΣ: Π[Γ, Σ], Β[Ν], i, j, κ, τ
+ΑΡΧΗ
+  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Γ
+    ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Σ
+      ΔΙΑΒΑΣΕ Π[i, j]
+    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ
+  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ
+  ! 1. από τον δισδιάστατο στον μονοδιάστατο, ανά γραμμή
+  κ &lt;- 0
+  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Γ
+    ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Σ
+      κ &lt;- κ + 1
+      Β[κ] &lt;- Π[i, j]
+    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ
+  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ
+  ! 2. ταξινόμηση του μονοδιάστατου
+  ΓΙΑ i ΑΠΟ 2 ΜΕΧΡΙ Ν
+    ΓΙΑ j ΑΠΟ Ν ΜΕΧΡΙ i ΜΕ_ΒΗΜΑ -1
+      ΑΝ Β[j - 1] &gt; Β[j] ΤΟΤΕ
+        τ &lt;- Β[j - 1]
+        Β[j - 1] &lt;- Β[j]
+        Β[j] &lt;- τ
+      ΤΕΛΟΣ_ΑΝ
+    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ
+  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ
+  ! 3. πίσω στον δισδιάστατο, ανά γραμμή, με τον τύπο της θέσης
+  ΓΙΑ κ ΑΠΟ 1 ΜΕΧΡΙ Ν
+    i &lt;- (κ - 1) div Σ + 1
+    j &lt;- (κ - 1) mod Σ + 1
+    Π[i, j] &lt;- Β[κ]
+  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ
+  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Γ
+    ΓΡΑΨΕ Π[i, 1], Π[i, 2], Π[i, 3], Π[i, 4]
+  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ
+ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ</pre></div></div>
+<div class="step"><span class="stepn">4</span><div><b>Ελέγχω.</b> Ο πίνακας του σχήματος (12, 5, 8, <span class="nw">30 / 7,</span> 19, 1, <span class="nw">22 / 15,</span> 3, 11, 9) γίνεται <b>1 3 5 <span class="nw">7 / 8</span> 9 11 <span class="nw">12 / 15</span> 19 22 30</b>. Έλεγχος του τύπου: για <span class="nw">κ = 7</span> έχουμε <span class="nw">i = 6 div 4 + 1 = 2</span> και <span class="nw">j = 6 mod 4 + 1 = 3</span> ✓ (το 7ο στοιχείο ανά γραμμή είναι το Π[2, 3]).</div></div>
+</div>
+</div>
+</section>
+
+<section class="cards" id="s-cards">
+<div class="sec"><span class="num">⟲</span><h2>Κάρτες επανάληψης</h2></div>
+<p class="small">Διάβασε τον όρο, πες τον ορισμό από μέσα σου και πάτα την κάρτα για να τον δεις.</p>
+<div class="deck">
+<button aria-live="polite" class="card" id="card" type="button">
+<span class="face front"><span class="ck">Όρος</span><span class="term" id="c-term"></span><span class="tap">Πάτα για τον ορισμό</span></span>
+<span class="face back"><span class="ck">Ορισμός</span><span class="cdef" id="c-def"></span><span class="tap" id="c-ref"></span></span>
+</button>
+<div class="deckbar">
+<button aria-label="Προηγούμενη κάρτα" class="btn" id="c-prev" type="button">←</button>
+<span class="count" id="c-count"></span>
+<button aria-label="Επόμενη κάρτα" class="btn" id="c-next" type="button">→</button>
+<button class="btn" id="c-shuf" type="button">Ανακάτεμα</button>
+</div>
+</div>
+</section><section class="exercises">
+<div class="sec" id="s-ask"><span class="num">✎</span><h2>Ασκήσεις</h2></div>
+<div class="exhead"><span class="lvl"><i class="on"></i><i></i><i></i></span><h3>Επίπεδο 1 · Ξέρω τη θεωρία</h3></div>
+<div class="q" id="q-25-1"><span class="qn">25.1</span><b>Σωστό ή Λάθος;</b> Πάτα την απάντησή σου.
+<div class="quiz" data-q="25.1"><div class="qi" data-ans="Σ" data-why="Στο Α[i, j] το i είναι η γραμμή και το j η στήλη."><p class="qs">α. Σε έναν δισδιάστατο πίνακα ο πρώτος δείκτης δείχνει τη γραμμή.</p><div aria-label="Απάντηση" class="qb" role="group"><button data-v="Σ" type="button">Σωστό</button><button data-v="Λ" type="button">Λάθος</button></div></div><div class="qi" data-ans="Λ" data-why="30 γραμμές επί 10 στήλες = 300 στοιχεία."><p class="qs">β. Ένας πίνακας Α[30, 10] έχει 40 στοιχεία.</p><div aria-label="Απάντηση" class="qb" role="group"><button data-v="Σ" type="button">Σωστό</button><button data-v="Λ" type="button">Λάθος</button></div></div><div class="qi" data-ans="Λ" data-why="Όλα τα στοιχεία ενός πίνακα είναι του ίδιου τύπου."><p class="qs">γ. Τα στοιχεία ενός δισδιάστατου πίνακα μπορεί να είναι διαφορετικού τύπου ανά στήλη.</p><div aria-label="Απάντηση" class="qb" role="group"><button data-v="Σ" type="button">Σωστό</button><button data-v="Λ" type="button">Λάθος</button></div></div><div class="qi" data-ans="Σ" data-why="Για να γεμίζει στήλη-στήλη, ο εξωτερικός βρόχος είναι του j."><p class="qs">δ. Όταν γεμίζουμε ανά στήλη, ο εξωτερικός βρόχος είναι αυτός του δείκτη της στήλης.</p><div aria-label="Απάντηση" class="qb" role="group"><button data-v="Σ" type="button">Σωστό</button><button data-v="Λ" type="button">Λάθος</button></div></div><div class="qi" data-ans="Λ" data-why="Το στοιχείο γράφεται πάντα Α[i, j]. Αλλάζει μόνο η σειρά των βρόχων."><p class="qs">ε. Όταν γεμίζουμε ανά στήλη, γράφουμε το στοιχείο ως Α[j, i].</p><div aria-label="Απάντηση" class="qb" role="group"><button data-v="Σ" type="button">Σωστό</button><button data-v="Λ" type="button">Λάθος</button></div></div><div class="qi" data-ans="Σ" data-why="Μια στήλη έχει τόσα στοιχεία όσες είναι οι γραμμές, δηλαδή 5."><p class="qs">στ. Ο μέσος όρος μιας στήλης ενός πίνακα 5 × 8 διαιρείται με το 5.</p><div aria-label="Απάντηση" class="qb" role="group"><button data-v="Σ" type="button">Σωστό</button><button data-v="Λ" type="button">Λάθος</button></div></div><div class="qi" data-ans="Σ" data-why="Η κύρια διαγώνιος έχει γραμμή ίση με στήλη."><p class="qs">ζ. Η κύρια διαγώνιος ενός τετραγωνικού πίνακα έχει τα στοιχεία με i = j.</p><div aria-label="Απάντηση" class="qb" role="group"><button data-v="Σ" type="button">Σωστό</button><button data-v="Λ" type="button">Λάθος</button></div></div><div class="qi" data-ans="Σ" data-why="Ένας βρόχος για κάθε δείκτη, ο ένας μέσα στον άλλο."><p class="qs">η. Η επεξεργασία των πολυδιάστατων πινάκων γίνεται με εμφωλευμένες εντολές ΓΙΑ.</p><div aria-label="Απάντηση" class="qb" role="group"><button data-v="Σ" type="button">Σωστό</button><button data-v="Λ" type="button">Λάθος</button></div></div><div class="qi" data-ans="Σ" data-why="Έτσι το λέει το βιβλίο: πίνακες με περισσότερες διαστάσεις χρειάζονται σπάνια."><p class="qs">θ. Τα περισσότερα προβλήματα αντιμετωπίζονται με μονοδιάστατους ή δισδιάστατους πίνακες.</p><div aria-label="Απάντηση" class="qb" role="group"><button data-v="Σ" type="button">Σωστό</button><button data-v="Λ" type="button">Λάθος</button></div></div><div class="qi" data-ans="Λ" data-why="Μπορούν, με γραμμές και στήλες ανεστραμμένες, αρκεί να τηρείται σε όλο το πρόγραμμα."><p class="qs">ι. Ένας πίνακας Θ[30, 10] και ένας πίνακας Θ[10, 30] δεν μπορούν να περιέχουν τα ίδια δεδομένα.</p><div aria-label="Απάντηση" class="qb" role="group"><button data-v="Σ" type="button">Σωστό</button><button data-v="Λ" type="button">Λάθος</button></div></div><div class="score" hidden=""></div></div></div>
+
+<div class="q" id="q-25-3"><span class="ln cd"><span class="qn">25.3</span><b>Ποιο στοιχείο;</b> Ο πίνακας Α[4, 5] έχει γεμίσει με Α[i, <span class="nw">j] ← 10</span></span><span class="ln cd"><span class="nw">i + j.</span> Να βρεθούν:</span>
+<p><span class="ln li">α) Α[3, 2]</span><span class="ln li">β) Α[2, <span class="nw">3] + Α[3,</span> 2]</span><span class="ln li">γ) Α[Α[1, <span class="nw">1] div 10 + 1,</span> 5]</span><span class="ln li">δ) το άθροισμα της 2ης στήλης</span><span class="ln li">ε) η θέση κ του Α[3, 4] αν ο πίνακας «ξεδιπλωθεί» ανά γραμμή</span><span class="ln li">στ) σε ποιο Α[i, j] αντιστοιχεί η θέση <span class="nw">κ = 17</span></span><span class="ln li">ζ) ποιο είναι το 7ο στοιχείο που διαβάζεται όταν ο πίνακας γεμίζει ανά στήλη.</span></p>
+<p class="small">Γράψε την απάντησή σου στο τετράδιο και μετά σύγκρινε.</p><details class="reveal"><summary>Δες ενδεικτική απάντηση</summary><div class="rv"><p><span class="ln">α) <b>32</b></span><span class="ln">β) <span class="nw">23 + 32</span> = <b>55</b></span><span class="ln">γ) Α[1, <span class="nw">1] = 11</span> και <span class="nw">11 div 10 + 1 = 2,</span> άρα Α[2, 5] = <b>25</b></span><span class="ln">δ) <span class="nw">12 + 22 + 32 + 42</span> = <b>108</b></span><span class="ln">ε) <span class="nw">(3 − 1) · 5 + 4</span> = <b>14</b></span><span class="ln">στ) <span class="nw">i = 16 div 5 + 1 = 4,</span> <span class="nw">j = 16 mod 5 + 1 = 2,</span> άρα <b>Α[4, 2]</b></span><span class="ln">ζ) Ανά στήλη: η 1η στήλη έχει 4 στοιχεία, άρα το 7ο είναι το 3ο της 2ης στήλης: <b>Α[3, <span class="nw">2] = 32</span></b>.</span></p></div></details></div>
+<div class="q" id="q-25-4"><span class="qn">25.4</span><b>Σωστό ή λάθος τμήμα;</b> Ο πίνακας είναι <code>ΑΚΕΡΑΙΕΣ: Α[5, 8]</code>. Πάτα την απάντησή σου. και για τα λάθος τι φταίει.
+<div class="quiz" data-q="25.4"><div class="qi" data-ans="Σ" data-why="Η 3η στήλη έχει 5 στοιχεία, ένα σε κάθε γραμμή."><p class="qs">α. Άθροισμα της 3ης στήλης: σ ← 0 · ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 5 · σ ← σ + Α[i, 3]</p><div aria-label="Απάντηση" class="qb" role="group"><button data-v="Σ" type="button">Σωστό</button><button data-v="Λ" type="button">Λάθος</button></div></div><div class="qi" data-ans="Λ" data-why="Η γραμμή έχει 8 στοιχεία, όχι 5."><p class="qs">β. Άθροισμα της 2ης γραμμής: σ ← 0 · ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 5 · σ ← σ + Α[2, j]</p><div aria-label="Απάντηση" class="qb" role="group"><button data-v="Σ" type="button">Σωστό</button><button data-v="Λ" type="button">Λάθος</button></div></div><div class="qi" data-ans="Σ" data-why="Ο εξωτερικός βρόχος είναι των στηλών και το στοιχείο γράφεται σωστά Α[i, j]."><p class="qs">γ. Γέμισμα ανά στήλη: ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 8 · ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 5 · ΔΙΑΒΑΣΕ Α[i, j]</p><div aria-label="Απάντηση" class="qb" role="group"><button data-v="Σ" type="button">Σωστό</button><button data-v="Λ" type="button">Λάθος</button></div></div><div class="qi" data-ans="Λ" data-why="Η γραμμή έχει 8 στοιχεία, άρα διαίρεση με 8."><p class="qs">δ. Μέσος όρος κάθε γραμμής: ΓΙΑ i … σ ← 0 · ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 8 … · ΓΡΑΨΕ σ / 5</p><div aria-label="Απάντηση" class="qb" role="group"><button data-v="Σ" type="button">Σωστό</button><button data-v="Λ" type="button">Λάθος</button></div></div><div class="qi" data-ans="Σ" data-why="Η 5η γραμμή έχει 8 στοιχεία, Α[5, 1] έως Α[5, 8]."><p class="qs">ε. Εμφάνιση της 5ης γραμμής: ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 8 · ΓΡΑΨΕ Α[5, j]</p><div aria-label="Απάντηση" class="qb" role="group"><button data-v="Σ" type="button">Σωστό</button><button data-v="Λ" type="button">Λάθος</button></div></div><div class="qi" data-ans="Σ" data-why="Κάθε γραμμή πιάνει 8 θέσεις στο Β, άρα (i - 1) * 8 + j."><p class="qs">στ. Αντιγραφή ανά γραμμή σε Β[40]: Β[(i - 1) * 8 + j] ← Α[i, j]</p><div aria-label="Απάντηση" class="qb" role="group"><button data-v="Σ" type="button">Σωστό</button><button data-v="Λ" type="button">Λάθος</button></div></div><div class="qi" data-ans="Λ" data-why="Πρέπει πολλαπλασιασμός με το πλήθος των στηλών (8). Με 5 οι θέσεις συμπίπτουν."><p class="qs">ζ. Αντιγραφή ανά γραμμή σε Β[40]: Β[(i - 1) * 5 + j] ← Α[i, j]</p><div aria-label="Απάντηση" class="qb" role="group"><button data-v="Σ" type="button">Σωστό</button><button data-v="Λ" type="button">Λάθος</button></div></div><div class="qi" data-ans="Λ" data-why="Μετά τους βρόχους i = 6 και j = 9, άρα εκτός ορίων."><p class="qs">η. Μετά το διπλό ΓΙΑ του γεμίσματος: ΓΡΑΨΕ 'Τελευταίο:', Α[i, j]</p><div aria-label="Απάντηση" class="qb" role="group"><button data-v="Σ" type="button">Σωστό</button><button data-v="Λ" type="button">Λάθος</button></div></div><div class="score" hidden=""></div></div>
+<div class="lines" style="--h:84px"></div></div>
+<div class="exhead"><span class="lvl"><i class="on"></i><i class="on"></i><i></i></span><h3>Επίπεδο 2 · Το εφαρμόζω</h3></div>
+<div class="q" id="q-25-5"><span class="qn">25.5</span><b>Διαγώνιοι και τρίγωνα.</b> Να γράψετε τον πίνακα Π και να βρείτε τι εμφανίζει το πρόγραμμα. Ποια στοιχεία αθροίζει η μεταβλητή πάνω;
+<pre class="code">ΠΡΟΓΡΑΜΜΑ Διαγώνιοι
+ΜΕΤΑΒΛΗΤΕΣ
+  ΑΚΕΡΑΙΕΣ: Π[4, 4], i, j, κύρια, δευτ, πάνω
+ΑΡΧΗ
+  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 4
+    ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 4
+      Π[i, j] &lt;- (i * j + i) mod 7
+    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ
+  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ
+  κύρια &lt;- 0
+  δευτ &lt;- 0
+  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 4
+    κύρια &lt;- κύρια + Π[i, i]
+    δευτ &lt;- δευτ + Π[i, 5 - i]
+  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ
+  πάνω &lt;- 0
+  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 3
+    ΓΙΑ j ΑΠΟ i + 1 ΜΕΧΡΙ 4
+      πάνω &lt;- πάνω + Π[i, j]
+    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ
+  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ
+  ΓΡΑΨΕ κύρια, δευτ, πάνω
+ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ</pre>
+<p class="small">Γράψε την απάντησή σου στο τετράδιο και μετά σύγκρινε.</p><details class="reveal"><summary>Δες ενδεικτική απάντηση</summary><div class="rv"><p><span class="ln li"><span class="nw">Π = [2,</span> 3, 4, 5 ; 4, 6, 1, 3 ; 6, 2, 5, 1 ; 1, 5, 2, 6]. Κύρια <span class="nw">2 + 6 + 5 + 6</span> = <b>19</b></span><span class="ln li">δευτερεύουσα <span class="nw">5 + 1 + 2 + 1</span> = <b>9</b></span><span class="ln li">πάνω (στοιχεία με <span class="nw">j &gt; i,</span> πάνω από την κύρια διαγώνιο) <span class="nw">3 + 4 + 5 + 1 + 3 + 1</span> = <b>17</b>. Εμφανίζει <b>19 9 17</b>.</span></p></div></details></div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div class="box plain pan-in">
+<div class="tag">Στις Πανελλαδικές</div>
+<p>Ο δισδιάστατος πίνακας είναι το πιο συχνό θέμα των Πανελλαδικών 2021–2026: σε κάθε χρονιά υπάρχει Θέμα Δ με δισδιάστατο πίνακα, και συχνά ένα Θέμα Β. Με λυμένες σελίδες:</p>
+<p><span class="ln li"><a href="pan_2021_06.html#d" style="color:inherit;font-weight:600">2021 Ιούνιος, Θέμα Δ</a> (άλμα εις μήκος, εδώ Ασκ. 25.22). Θέλει και Μάθημα 23.</span><span class="ln li"><span style="font-weight:600">2022 Επαναληπτικές, Θέμα Β2</span> (ανοίγει σύντομα) (κάτω από την κύρια διαγώνιο, εδώ Ασκ. 25.19)</span><span class="ln li"><span style="font-weight:600">2023 Επαναληπτικές, Θέμα Β3</span> (ανοίγει σύντομα) (κενά σε δισδιάστατο, εδώ Ασκ. 25.20)</span><span class="ln li"><span style="font-weight:600">2024 Ιούνιος, Θέμα Β2</span> (ανοίγει σύντομα) (μονές και ζυγές γραμμές, εδώ Ασκ. 25.21)</span><span class="ln li"><span style="font-weight:600">2022 Επαναληπτικές, Θέμα Β1</span> (ανοίγει σύντομα) (πίνακας αποστάσεων). Θέλει και Μάθημα 38.</span><span class="ln li"><span style="font-weight:600">2025 Ιούνιος, Θέμα Β3</span> (ανοίγει σύντομα) (συνάρτηση CHECK για τετραγωνικό). Θέλει και Μάθημα 31.</span><span class="ln li"><a href="pan_2021_09.html#d" style="color:inherit;font-weight:600">2021 Επαναληπτικές, Θέμα Δ</a> (ξενοδοχείο). Θέλει και Μαθήματα 21, 32.</span><span class="ln li"><span style="font-weight:600">2022 Ιούνιος, Θέμα Δ</span> (ανοίγει σύντομα) (ERASMUS+). Θέλει και Μάθημα 23.</span><span class="ln li"><span style="font-weight:600">2022 Επαναληπτικές, Θέμα Δ</span> (ανοίγει σύντομα) (καλαθοσφαίριση). Θέλει και Μαθήματα 13, 23.</span><span class="ln li"><span style="font-weight:600">2023 Ιούνιος, Θέμα Δ</span> (ανοίγει σύντομα) (ξενοδοχεία). Θέλει και Μάθημα 23.</span><span class="ln li"><span style="font-weight:600">2023 Επαναληπτικές, Θέμα Δ</span> (ανοίγει σύντομα) (έσοδα και έξοδα). Θέλει και Μαθήματα 23, 31, 32.</span><span class="ln li"><span style="font-weight:600">2024 Ιούνιος, Θέμα Δ</span> (ανοίγει σύντομα) (πωλητές). Θέλει και Μαθήματα 21, 31.</span><span class="ln li"><span style="font-weight:600">2025 Ιούνιος, Θέμα Δ</span> (ανοίγει σύντομα) (διαγωνισμός γνώσεων). Θέλει και Μαθήματα 23, 26, 31.</span><span class="ln li"><span style="font-weight:600">2025 Επαναληπτικές, Θέμα Δ</span> (ανοίγει σύντομα) (φοιτητές). Θέλει και Μαθήματα 21, 31.</span><span class="ln li"><span style="font-weight:600">2026 Ιούνιος, Θέμα Δ</span> (ανοίγει σύντομα) (μοντέλα ΤΝ). Θέλει και Μαθήματα 21, 23, 31.</span><span class="ln li"><span style="font-weight:600">2026 Επαναληπτικές, Θέμα Δ</span> (ανοίγει σύντομα) (άλμα εις μήκος γυναικών). Θέλει και Μαθήματα 26, 31.</span></p>
+<p class="small">Όπου γράφει «Θέλει και Μάθημα …», ξαναγύρνα στο θέμα όταν φτάσεις σε εκείνο το μάθημα.</p>
+</div>
+</section><section class="test" id="s-test">
+<div class="sec" id="s-test"><span class="num">◎</span><h2>Σύντομο Τεστ Μαθήματος</h2></div>
+<div class="tresult" hidden="" id="t-last">
+<span class="big" id="t-lastscore"></span>
+<span id="t-lastnote"></span>
+<a class="tlink" href="#progress" id="t-grade">Βαθμός κατανόησης</a>
+</div>
+<p class="tintro">Το τεστ ανοίγει σε δική του σελίδα, πάνω από το μάθημα. Όταν τελειώσεις, γυρνάς εδώ με το «← Μάθημα».</p>
+<div class="tstart">
+<button class="btn primary" id="t-start" type="button">Έναρξη τεστ</button>
+</div>
+<p class="small" hidden="" id="t-wait"></p>
+<div aria-labelledby="t-pop-h" aria-modal="true" class="tpop" hidden="" id="t-pop" role="dialog">
+<div class="tpop-bar"><div class="tpop-barin"><button aria-label="Κλείσιμο τεστ" class="tpop-x" id="t-pop-close" type="button">← Μάθημα</button><b id="t-pop-h">Σύντομο Τεστ</b></div></div>
+<div class="tpop-in"><div class="tresult" hidden="" id="t-pop-score"></div><div hidden="" id="t-body"></div>
+<div class="tpop-end" hidden="" id="t-pop-end"><button class="btn primary" id="t-pop-done" type="button">Επιστροφή στο μάθημα</button></div></div>
+</div>
+</section><section class="exercises hwsec"><div class="sec" id="s-hw"><span class="num">✍</span><h2>Για το σπίτι</h2></div><div class="exhead"><span class="lvl"><i class="on"></i><i></i><i></i></span><h3>Επίπεδο 1 · Ξέρω τη θεωρία</h3></div><div class="q hw" id="q-25-2"><span class="qn">25.2</span><b>Θεωρία (Θέμα Α).</b>
+<p>α) Πότε χρειάζεται δισδιάστατος πίνακας; Τι δείχνει κάθε δείκτης στο παράδειγμα των θερμοκρασιών της θεωρίας (30 ημέρες, 10 πόλεις);<br/>β) Ποια η διαφορά ανάμεσα στο γέμισμα ενός δισδιάστατου πίνακα ανά γραμμή και ανά στήλη;<br/>γ) Στο πρόγραμμα των κινηματογράφων (Λυμένο 2), ποια η διαφορά του δεύτερου και του τρίτου τμήματος του προγράμματος;<br/>δ) Πότε χρειάζεται τρισδιάστατος πίνακας; Δώστε ένα παράδειγμα.</p>
+</div><div class="exhead"><span class="lvl"><i class="on"></i><i class="on"></i><i></i></span><h3>Επίπεδο 2 · Το εφαρμόζω</h3></div><div class="q hw" id="q-25-6"><span class="qn">25.6</span><b>Τέσσερα ερωτήματα σε έναν πίνακα.</b> Για έναν πίνακα ακεραίων Α[4, 5] που διαβάζεται ανά γραμμή, να γραφτεί πρόγραμμα που εμφανίζει: α) τον μεγαλύτερο της 3ης στήλης, β) τον μικρότερο της 2ης γραμμής, γ) τον μεγαλύτερο όλου του πίνακα και τη θέση του (γραμμή, στήλη), δ) τον μέσο όρο όλων και πόσα στοιχεία είναι πάνω από αυτόν. (Από την Άσκ. 2 των Οδηγιών Μελέτης.) Έλεγχος: 3, 8, 12, 5, <span class="nw">7 / 9,</span> 2, 15, 6, <span class="nw">4 / 11,</span> 14, 1, 10, <span class="nw">8 / 6,</span> 5, 13, 20, 3.
+</div><div class="q hw" id="q-25-7"><span class="qn">25.7</span><b>Ανά στήλη μέσα, ανά γραμμή έξω.</b> Να γραφτεί πρόγραμμα που γεμίζει έναν πίνακα Α[3, 4] <b>ανά στήλη</b> και τον εμφανίζει <b>ανά γραμμή</b> (μία γραμμή εξόδου ανά γραμμή του πίνακα). Αν δοθούν οι αριθμοί 1, 2, …, 12 με αυτή τη σειρά, τι θα εμφανιστεί;
+</div><div class="q hw" id="q-25-8"><span class="qn">25.8</span><b>Ο τετραγωνικός πίνακας.</b> Για έναν πίνακα Α[4, 4] να γραφτεί πρόγραμμα που υπολογίζει το άθροισμα της κύριας διαγωνίου, της δευτερεύουσας διαγωνίου και των στοιχείων κάτω από την κύρια διαγώνιο, και ελέγχει αν ο πίνακας είναι συμμετρικός (Α[i, <span class="nw">j] = Α[j,</span> i]). Ο έλεγχος να σταματά στο πρώτο ζεύγος που διαφέρει. Πόσες συγκρίσεις χρειάζονται το πολύ;
+</div><div class="q hw" id="q-25-9"><span class="qn">25.9</span><b>Ο πρώτος παγετός κάθε πόλης.</b> Ο πίνακας Θ[5, 4] έχει τις ελάχιστες θερμοκρασίες 5 ημερών (γραμμές) σε 4 πόλεις (στήλες). Να γραφτεί πρόγραμμα που εμφανίζει για κάθε πόλη την πρώτη μέρα με αρνητική θερμοκρασία, ή «χωρίς παγετό». Η αναζήτηση σε κάθε στήλη να σταματά μόλις βρεθεί. Έλεγχος: 3, −1, 4, <span class="nw">2 / 1,</span> 0, −2, 5 / −3, 2, 1, <span class="nw">6 / 0,</span> −4, −1, <span class="nw">7 / 2,</span> 1, 0, 8.
+</div><div class="q hw" id="q-25-10"><span class="qn">25.10</span><b>Βρες τα δύο λάθη.</b> Το πρόγραμμα θέλει να βρίσκει την πιο κρύα μέτρηση σε πίνακα Θ[5, 3] (γραμμές οι μέρες, στήλες οι πόλεις) και σε ποια μέρα και πόλη έγινε.
+<pre class="code">ΠΡΟΓΡΑΜΜΑ Πιο_κρύα_μέρα
+ΜΕΤΑΒΛΗΤΕΣ
+  ΠΡΑΓΜΑΤΙΚΕΣ: Θ[5, 3], ελαχ
+  ΑΚΕΡΑΙΕΣ: i, j, μέρα, πόλη
+ΑΡΧΗ
+  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 5
+    ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 3
+      ΔΙΑΒΑΣΕ Θ[i, j]
+    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ
+  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ
+  ελαχ &lt;- 0
+  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 5
+    ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 3
+      ΑΝ Θ[i, j] &lt; ελαχ ΤΟΤΕ
+        ελαχ &lt;- Θ[i, j]
+        μέρα &lt;- j
+        πόλη &lt;- i
+      ΤΕΛΟΣ_ΑΝ
+    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ
+  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ
+  ΓΡΑΨΕ 'Ελάχιστη:', ελαχ, 'τη μέρα', μέρα, 'στην πόλη', πόλη
+ΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ</pre>
+<p><span class="ln">α) Εκτελέστε με 5, 3, <span class="nw">7 / 2,</span> −1, <span class="nw">4 / 6,</span> 1, −<span class="nw">3 / 4,</span> 2, <span class="nw">5 / 3,</span> 0, 6. Το αποτέλεσμα φαίνεται σωστό: είναι;</span><span class="ln">β) Εκτελέστε με τις ίδιες τιμές χωρίς τα αρνητικά (όπου −1, −3 βάλτε 1, 3). Τι συμβαίνει;</span><span class="ln">γ) Διορθώστε τα δύο λάθη.</span></p>
+</div><div class="exhead"><span class="lvl"><i class="on"></i><i class="on"></i><i class="on"></i></span><h3>Επίπεδο 3 · Το λύνω μόνος</h3></div><div class="q hw" id="q-25-11"><span class="qn">25.11</span><b>Τα μεγάλα σε μονοδιάστατο.</b> Να γραφτεί πρόγραμμα που διαβάζει πίνακα Α[3, 4] ανά γραμμή και αντιγράφει σε μονοδιάστατο πίνακα Β όσα στοιχεία είναι μεγαλύτερα ή ίσα με 10, διατρέχοντας τον Α <b>ανά στήλη</b>. Να εμφανίζει πόσα αντιγράφηκαν και τον Β. Πόσες θέσεις πρέπει να έχει ο Β; Έλεγχος: 12, 5, 8, <span class="nw">30 / 7,</span> 19, 1, <span class="nw">22 / 15,</span> 3, 11, 9.
+</div><div class="q hw" id="q-25-12"><span class="qn">25.12</span><b>Η βαθμολογία του πρωταθλήματος.</b> Πέντε ομάδες έχουν δώσει 4 αγώνες. Σε πίνακα Π[5, 4] είναι οι πόντοι κάθε ομάδας σε κάθε αγώνα (3, 1 ή 0) και σε πίνακα ΟΝ[5] τα ονόματα. Να γραφτεί πρόγραμμα που υπολογίζει το σύνολο κάθε ομάδας και εμφανίζει τη βαθμολογία σε φθίνουσα σειρά συνόλου, με τους πόντους κάθε αγώνα. Κατά την ταξινόμηση πρέπει να ανταλλάσσονται <b>ολόκληρες</b> οι γραμμές του Π. Γιατί;
+</div><div class="q hw" id="q-25-13"><span class="qn">25.13</span><b>Οι εκλογές του δήμου.</b><span class="theme">Θέμα Γ</span>
+<p>Σε δημοτικές εκλογές κατέβηκαν 3 συνδυασμοί σε 6 εκλογικά τμήματα. Να γραφτεί πρόγραμμα που:</p>
+<p>Γ1. Διαβάζει το όνομα κάθε συνδυασμού και τις ψήφους του σε κάθε τμήμα (μη αρνητικές, με έλεγχο) σε πίνακα Ψ[3, 6].<br/>Γ2. Υπολογίζει τις συνολικές ψήφους κάθε συνδυασμού και το ποσοστό του επί του συνόλου, και εμφανίζει τον συνδυασμό με τις περισσότερες ψήφους.<br/>Γ3. Για κάθε τμήμα εμφανίζει τον συνδυασμό που ήρθε πρώτος, ή «ισοψηφία» αν δύο ή περισσότεροι μοιράζονται την πρώτη θέση.<br/>Γ4. Εμφανίζει σε πόσα τμήματα ήρθε πρώτος (χωρίς ισοψηφία) ο συνδυασμός του Γ2.</p>
+</div><div class="q hw" id="q-25-14"><span class="qn">25.14</span><b>Το βαθμολόγιο της τάξης.</b><span class="theme">Θέμα Δ</span>
+<p>Μια τάξη έχει 8 μαθητές και 4 μαθήματα. Να γραφτεί πρόγραμμα που:</p>
+<p>Δ1. Περιέχει τμήμα δηλώσεων.<br/>Δ2. Διαβάζει για κάθε μαθητή το όνομά του και τους βαθμούς του στα 4 μαθήματα (ακέραιοι 0 έως 20, με έλεγχο).<br/>Δ3. Υπολογίζει σε πίνακα ΜΟ τον μέσο όρο κάθε μαθητή.<br/>Δ4. Για κάθε μάθημα εμφανίζει τον μέσο όρο της τάξης και το όνομα του (πρώτου) μαθητή με τον μεγαλύτερο βαθμό.<br/>Δ5. Εμφανίζει πόσοι μαθητές έχουν βαθμό κάτω από 10 σε τουλάχιστον ένα μάθημα. Ο έλεγχος κάθε μαθητή να σταματά στον πρώτο τέτοιο βαθμό.<br/>Δ6. Εμφανίζει την κατάταξη των μαθητών κατά φθίνουσα σειρά μέσου όρου.</p>
+</div><div class="q hw" id="q-25-15"><span class="qn">25.15</span><b>Τρεις διαστάσεις.</b> Ένας πίνακας Β[2, 12, 3] έχει τη μηνιαία βροχόπτωση (ακέραια, σε mm) για 2 έτη, 12 μήνες και 3 πόλεις. Να γραφτεί πρόγραμμα που τον διαβάζει (για κάθε έτος, για κάθε μήνα, για κάθε πόλη), υπολογίζει σε έναν δισδιάστατο πίνακα ΣΥΝ[2, 3] την ετήσια βροχόπτωση κάθε πόλης για κάθε έτος και εμφανίζει την πόλη με τη μεγαλύτερη αύξηση από το 1ο στο 2ο έτος. Πόσα στοιχεία έχει ο Β;
+</div><div class="q hw" id="q-25-16"><span class="qn">25.16</span><b>Ναρκαλιευτής.</b><span class="theme">Πρόκληση</span>
+<p><span class="ln">Ένα πεδίο 5 × 6 περιγράφεται από πίνακα Ν[5, 6] με 1 για νάρκη και 0 για ελεύθερο κελί. Να γραφτεί πρόγραμμα που υπολογίζει για κάθε κελί σε πίνακα ΑΡ[5, 6] πόσες νάρκες υπάρχουν στα (έως 8) γειτονικά του κελιά, και εμφανίζει τον ΑΡ ανά γραμμή, με την τιμή 9 στα κελιά που έχουν νάρκη.</span><span class="ln">α) Ποια κελιά έχουν λιγότερους από 8 γείτονες;</span><span class="ln">β) Γράψτε τις συνθήκες που εξασφαλίζουν ότι ο γείτονας [γi, γj] είναι μέσα στον πίνακα.</span><span class="ln">γ) Γιατί ο έλεγχος των ορίων πρέπει να γίνει <b>πριν</b> από την προσπέλαση του Ν[γi, γj] και όχι στην ίδια συνθήκη με αυτήν; (Θυμήσου το Μάθημα 21.)</span></p>
+</div><div class="exhead"><span class="lvl"><i class="on"></i><i class="on"></i><i class="on"></i></span><h3>Δύο ακόμα μοτίβα και από τις Πανελλαδικές</h3></div><div class="q hw" id="q-25-17"><span class="qn">25.17</span><b>Διάβασε μόνο το κάτω τριγωνικό.</b><span class="theme">Χάρτης</span>
+<p>Ο πίνακας Α[5, 5] κρατά τις αποστάσεις (σε χλμ.) ανάμεσα σε 5 πόλεις. Η απόσταση της πόλης i από την j είναι ίδια με της j από την i, και κάθε πόλη απέχει 0 από τον εαυτό της. Να γραφτεί πρόγραμμα που:</p>
+<p><span class="ln">α) διαβάζει <b>μόνο</b> τα στοιχεία κάτω από την κύρια διαγώνιο (10 τιμές) και συμπληρώνει μόνο του τα υπόλοιπα,</span><span class="ln">β) εμφανίζει τον πίνακα, μία γραμμή για κάθε πόλη.</span><span class="ln">γ) Πόσες τιμές θα έπρεπε να διαβάσει για 100 πόλεις;</span></p>
+</div><div class="q hw" id="q-25-18"><span class="qn">25.18</span><b>Δύο μεγαλύτεροι σε κάθε γραμμή.</b><span class="theme">Πωλήσεις</span>
+<p>Ο πίνακας Π[4, 6] έχει τις πωλήσεις 4 πωλητών για 6 μήνες. Να γραφτεί πρόγραμμα που διαβάζει τον πίνακα και, για κάθε πωλητή, εμφανίζει τις δύο μεγαλύτερες μηνιαίες πωλήσεις του (μπορεί να είναι ίσες).</p>
+<p><span class="ln">Έλεγχος: η γραμμή 5, 9, 2, 9, 1, 3 δίνει 9 9. Η γραμμή 1, 2, 3, 4, 5, 6 δίνει 6 5.</span><span class="ln">Πού μπαίνει η αρχικοποίηση των δύο μεταβλητών; Πριν από τον εξωτερικό βρόχο ή μέσα του;</span></p>
+</div><div class="q hw" id="q-25-19"><span class="qn">25.19</span><b>Κάτω από τη διαγώνιο.</b><span class="theme">Επαναληπτικές 2022, Θέμα Β2</span>
+<div class="stmt-pan"><p>Δίνεται το παρακάτω τμήμα αλγορίθμου το οποίο αντιγράφει κατάλληλα τις τιμές που βρίσκονται κάτω από την κύρια διαγώνιο, στις θέσεις του πίνακα που βρίσκονται πάνω από την κύρια διαγώνιο. Για παράδειγμα, η απόσταση Α[4,2] αντιγράφεται στη θέση Α[2,4]. Το τμήμα αλγορίθμου περιέχει 5 κενά. Να γράψετε στο τετράδιό σας τον αριθμό του και δίπλα ό,τι χρειάζεται να συμπληρωθεί ώστε να επιτελείται η ζητούμενη λειτουργία.</p><pre class="code">Για i από 2 μέχρι __(1)__
+  Για j από __(2)__ μέχρι __(3)__
+    Α[ __(4)__, __(5)__ ] ← Α[i, j]
+  Τέλος_επανάληψης
+Τέλος_επανάληψης</pre></div>
+</div><div class="q hw" id="q-25-20"><span class="qn">25.20</span><b>Τα κενά του δισδιάστατου.</b><span class="theme">Επαναληπτικές 2023, Θέμα Β3</span>
+<div class="stmt-pan"><p>Δίνεται το παρακάτω τμήμα αλγορίθμου:</p><pre class="code">Για i από 1 μέχρι 5
+  Για j από 1 μέχρι 5
+    Αν … (1)… Ή … (2)… τότε
+      Α[i,j] ← … (3)…
+    … (4)…
+      Α[i,j] ← … (5)…
+    Τέλος_Αν
+  Τέλος_Επανάληψης
+Τέλος_Επανάληψης</pre><p>Να γράψετε στο τετράδιό σας τους αριθμούς από (1) έως και (5) και δίπλα ό,τι χρειάζεται, έτσι ώστε ο πίνακας Α[5,5] να πάρει τις παρακάτω τιμές:</p>
+<table class="mat"><tr><td>1</td><td>0</td><td>0</td><td>0</td><td>1</td></tr><tr><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td></tr><tr><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td></tr><tr><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td></tr><tr><td>1</td><td>0</td><td>0</td><td>0</td><td>1</td></tr></table></div>
+</div><div class="q hw" id="q-25-21"><span class="qn">25.21</span><b>Μονές και ζυγές γραμμές.</b><span class="theme">Ιούνιος 2024, Θέμα Β2</span>
+<div class="stmt-pan"><p>Δίνεται ο παρακάτω τετραγωνικός Πίνακας Α[4,4]:</p>
+<table class="mat"><tr><td>2</td><td>4</td><td>6</td><td>8</td></tr><tr><td>3</td><td>6</td><td>9</td><td>12</td></tr><tr><td>10</td><td>12</td><td>14</td><td>16</td></tr><tr><td>15</td><td>18</td><td>21</td><td>24</td></tr></table>
+<p>Στις μονές γραμμές του Πίνακα Α[4,4] καταχωρίζονται οι τιμές 2, 4, 6, 8, 10, 12, 14, 16 και στις ζυγές γραμμές του οι τιμές 3, 6, 9, 12, 15, 18, 21, 24 όπως φαίνεται παραπάνω. Να γράψετε στο τετράδιό σας τους αριθμούς (1) έως (5) που αντιστοιχούν στα κενά του παρακάτω τμήματος προγράμματος και δίπλα ό,τι χρειάζεται, έτσι ώστε να σχηματιστεί ο παραπάνω Πίνακας Α[4,4].</p><pre class="code">κ ← 2
+λ ← 3
+ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 4
+  ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 4
+    ΑΝ …(1)… ΤΟΤΕ
+      …(2)…
+      κ ← …(3)…
+    ΑΛΛΙΩΣ
+      Α[i,j] ← …(4)…
+      …(5)…
+    ΤΕΛΟΣ_ΑΝ
+  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ
+ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ</pre></div>
+</div><div class="q hw" id="q-25-22"><span class="qn">25.22</span><b>Το άλμα εις μήκος.</b><span class="theme">Ιούνιος 2021, Θέμα Δ (Δ1–Δ4)</span>
+<div class="stmt-pan"><p>Σε ένα πρωτάθλημα στίβου, στο αγώνισμα του άλματος εις μήκος συμμετέχουν 20 αθλητές, οι οποίοι κάνουν 6 άλματα ο καθένας.</p>
+<p>Να αναπτύξετε πρόγραμμα σε ΓΛΩΣΣΑ, το οποίο:</p>
+<p><span class="ln"><b>Δ1.</b> α) Να περιλαμβάνει κατάλληλο τμήμα δηλώσεων (2 μονάδες). β) Να διαβάζει και να αποθηκεύει τα ονόματα των 20 αθλητών σε μονοδιάστατο πίνακα (1 μονάδα). γ) Να διαβάζει και να αποθηκεύει σε δισδιάστατο πίνακα τις επιδόσεις του κάθε αθλητή στα 6 άλματα (δεν απαιτείται έλεγχος εγκυρότητας) (1 μονάδα). <i>(Μονάδες 4)</i></span><span class="ln"><b>Δ2.</b> Να εμφανίζει τη μεγαλύτερη επίδοση που σημειώθηκε στο αγώνισμα και τον αριθμό του άλματος στο οποίο σημειώθηκε. Να θεωρήσετε ότι η μεγαλύτερη επίδοση σημειώθηκε από έναν μόνο αθλητή και σε ένα μόνο άλμα. <i>(Μονάδες 5)</i></span><span class="ln"><b>Δ3.</b> Να εμφανίζει τα ονόματα των αθλητών που σημείωσαν τουλάχιστον δύο (2) άκυρα άλματα. Στα άκυρα άλματα έχει καταχωριστεί ως επίδοση η τιμή 0. <i>(Μονάδες 5)</i></span><span class="ln"><b>Δ4.</b> Να εμφανίζει για κάθε αθλητή το όνομά του και τις επιδόσεις του, ταξινομημένες από τη μεγαλύτερη προς τη μικρότερη. <i>(Μονάδες 6)</i></span></p></div>
+</div></section>
+
+<div aria-labelledby="pg-h" aria-modal="true" class="pg" hidden="" id="progress" role="dialog">
+<div class="pgin">
+<div class="pghead"><h2 id="pg-h"><a href="progress.html" id="pg-alllink">Η πρόοδός μου</a></h2><button class="btn" id="pg-close" type="button">Κλείσιμο</button></div>
+<div class="pgcard">
+<p class="pgl" id="pg-l"></p>
+<p class="pgt" id="pg-t"></p>
+<div class="pgbig"><span class="small">Βαθμός κατανόησης</span><span class="big" id="pg-score">–</span><span class="small" id="pg-note"></span></div>
+<p class="tstats" id="t-stats"></p>
+<div class="pgchart" hidden="" id="pg-chart"></div>
+<div class="pgscroll"><table class="pgtab" id="pg-tab"><thead><tr><th>Ημερομηνία</th><th>Ώρα</th><th>Βαθμός</th><th>Μονάδες</th></tr></thead><tbody id="pg-list"></tbody></table></div>
+<a class="btn primary" href="#test-start" id="pg-again">Νέα προσπάθεια</a>
+<p class="small" hidden="" id="pg-wait"></p>
+</div>
+<div class="pginfo">
+<p><b>Πώς δουλεύει το τεστ.</b> Πέντε μέρη: Σωστό ή Λάθος, συμπλήρωση κενών, πολλαπλής επιλογής, αντιστοίχιση και πίνακας τιμών από τα λυμένα παραδείγματα. Κάθε προσπάθεια έχει άλλες ερωτήσεις.</p>
+<p>Μετά την υποβολή βλέπεις τον βαθμό και, για κάθε λάθος, το σημείο των σημειώσεων που πρέπει να ξαναδιαβάσεις. Για να κάνεις «Νέα προσπάθεια» πρέπει να περάσουν τουλάχιστον <b id="pg-cd">5 λεπτά</b>. Αξιοποίησέ τα ξαναδιαβάζοντας.</p>
+<p>Στο <b>«Βαθμός κατανόησης»</b> βλέπεις την πιο πρόσφατη προσπάθειά σου και από κάτω, αναλυτικά, την πορεία των υπόλοιπων. Για να καταλάβεις καλύτερα το μάθημα, σου προτείνουμε ένθερμα να κάνεις όσες περισσότερες προσπάθειες μπορείς.</p>
+</div>
+<figure class="pgquote" id="pg-quote"><blockquote id="pg-q"></blockquote><figcaption id="pg-qa"></figcaption></figure>
+<p class="small" hidden="" id="pg-allnote">Η συνολική πρόοδος, με όλα τα μαθήματα, ανοίγει στο sinapsi.gr.</p>
+</div>
+</div></main><div class="syn-foot"><div class="syn-nav"><a href="24.html"><small>&#8592; Μάθημα 24</small>Πότε χρησιμοποιούμε πίνακες</a><a class="next" href="26.html"><small>Μάθημα 26 &#8594;</small>Τυπικές επεξεργασίες πινάκων</a></div><p class="syn-note">Οι σημειώσεις είναι συμπληρωματικές. Σε περίπτωση διαφωνίας ισχύει το σχολικό βιβλίο.</p><p class="syn-copy">© 2026 ΣΥΝΑΨΗ εκπαιδευτική ομάδα · Κωνσταντίνος Θεοφίλου, MSc in ICT. Απαγορεύεται η αναδημοσίευση ή χρήση του υλικού χωρίς γραπτή συμφωνία (Ν. 2121/1993).</p></div>
+<script>
+(function(){
+  var CARDS = [{"term": "δισδιάστατος", "def": "Για να καθοριστεί κάθε στοιχείο δεν αρκεί μόνο ένας δείκτης, αλλά απαιτούνται δύο δείκτες, ο ένας για την ημέρα και ο δεύτερος για την πόλη. […] Για την επεξεργασία των θερμοκρασιών μπορεί να χρησιμοποιηθεί ένας δισδιάστατος πίνακας, στον οποίο ο πρώτος δείκτης δείχνει τη γραμμή (στο παράδειγμα την ημέρα) και ο δεύτερος τη στήλη (την πόλη). Το στοιχείο Θερμοκρασία[30,1] έχει την τιμή 27.", "ref": "Σχολικό βιβλίο, §9.3"}, {"term": "εμφωλευμένες εντολές επανάληψης ΓΙΑ", "def": "«Η ανάγνωση, η επεξεργασία καθώς και η εκτύπωση των στοιχείων πολυδιάστατων πινάκων γίνεται πάντοτε από βρόχους, οι οποίοι υλοποιούνται στον προγραμματισμό με εμφωλευμένες εντολές επανάληψης ΓΙΑ .»", "ref": "Σχολικό βιβλίο, §9.3"}, {"term": "Δισδιάστατος πίνακας:", "def": "Δισδιάστατος πίνακας: στοιχεία ίδιου τύπου με δύο δείκτες. Πρώτος η γραμμή, δεύτερος η στήλη. Επεξεργασία με εμφωλευμένα ΓΙΑ.", "ref": "Σύνοψη"}, {"term": "Ανά γραμμή / ανά στήλη:", "def": "Ανά γραμμή / ανά στήλη: αλλάζει ποιος βρόχος είναι ο εξωτερικός.", "ref": "Σύνοψη"}, {"term": "Επεξεργασίες:", "def": "Επεξεργασίες: αθροίσματα και μέσοι όροι γραμμών/στηλών/όλου, μέγιστο και ελάχιστο με θέση, αναζήτηση, ταξινόμηση γραμμών ή στηλών, αντιγραφή σε/από μονοδιάστατο.", "ref": "Σύνοψη"}, {"term": "Τετραγωνικός:", "def": "Τετραγωνικός: κύρια (i = j) και δευτερεύουσα (i + j = ν + 1) διαγώνιος.", "ref": "Σύνοψη"}, {"term": "Πολυδιάστατοι:", "def": "Πολυδιάστατοι: τρεις ή περισσότεροι δείκτες. Τα περισσότερα προβλήματα λύνονται με μονοδιάστατους ή δισδιάστατους.", "ref": "Σύνοψη"}, {"term": "Δισδιάστατος πίνακας: δείκτες", "def": "Ο πρώτος δείκτης δείχνει τη γραμμή, ο δεύτερος τη στήλη. Α[i, j].", "ref": "§9.3"}, {"term": "Γέμισμα ανά γραμμή", "def": "ΓΙΑ i (έξω) ΓΙΑ j (μέσα) ΔΙΑΒΑΣΕ Α[i, j]", "ref": "ΔΠ1"}, {"term": "Γέμισμα ανά στήλη", "def": "ΓΙΑ j (έξω) ΓΙΑ i (μέσα) ΔΙΑΒΑΣΕ Α[i, j]", "ref": "ΔΠ1"}, {"term": "Από [i, j] σε θέση κ (ανά γραμμή)", "def": "κ = (i − 1) · Σ + j, Σ = πλήθος στηλών", "ref": "ΔΠ9"}, {"term": "Από θέση κ σε [i, j]", "def": "i = (κ − 1) div Σ + 1 j = (κ − 1) mod Σ + 1", "ref": "ΔΠ9"}, {"term": "Διαγώνιοι τετραγωνικού ν × ν", "def": "Κύρια: Α[i, i] Δευτερεύουσα: Α[i, ν + 1 − i]", "ref": "ΔΠ10"}];
+  // ---- quiz ----
+  document.querySelectorAll('.quiz').forEach(function(quiz){
+    var items = quiz.querySelectorAll('.qi');
+    var score = quiz.querySelector('.score');
+    function update(){
+      var done = quiz.querySelectorAll('.qi.ok, .qi.no').length;
+      if (done < items.length){ score.hidden = true; return; }
+      var ok = quiz.querySelectorAll('.qi.ok').length;
+      score.hidden = false;
+      score.innerHTML = '';
+      var t = document.createElement('span');
+      t.textContent = 'Σκορ: ' + ok + ' / ' + items.length + (ok === items.length ? '. Τέλεια!' : ok >= items.length * 0.7 ? '. Πολύ καλά.' : '. Ξαναδιάβασε τη θεωρία.');
+      var r = document.createElement('button'); r.type = 'button'; r.className = 'btn'; r.textContent = 'Ξανά από την αρχή';
+      r.onclick = function(){ items.forEach(function(it){ it.classList.remove('ok','no'); it.querySelectorAll('button').forEach(function(b){ b.classList.remove('pick','right'); b.disabled = false; }); var f = it.querySelector('.fb'); if (f) f.remove(); var w = it.querySelector('.qwhy'); if (w) w.remove(); }); update(); };
+      score.append(t, r);
+    }
+    items.forEach(function(it){
+      var ans = it.getAttribute('data-ans');
+      it.querySelectorAll('.qb button').forEach(function(b){
+        b.addEventListener('click', function(){
+          var v = b.getAttribute('data-v');
+          it.querySelectorAll('.qb button').forEach(function(x){ x.disabled = true; if (x.getAttribute('data-v') === ans) x.classList.add('right'); });
+          b.classList.add('pick');
+          it.classList.add(v === ans ? 'ok' : 'no');
+          var f = document.createElement('span'); f.className = 'fb';
+          f.textContent = v === ans ? '✓ Σωστά' : '✗ Η σωστή απάντηση είναι: ' + (it.querySelector('.qb button[data-v="' + ans + '"]') || {}).textContent;
+          it.appendChild(f);
+          if (v !== ans && it.getAttribute('data-why')){ var w = document.createElement('p'); w.className = 'qwhy'; w.textContent = it.getAttribute('data-why'); it.appendChild(w); }
+          update();
+        });
+      });
+    });
+  });
+  // ---- flashcards ----
+  var order = CARDS.map(function(_, i){ return i; }), pos = 0;
+  var card = document.getElementById('card');
+  if (!card || !CARDS.length) return;
+  function show(){
+    var c = CARDS[order[pos]];
+    card.classList.remove('flipped');
+    document.getElementById('c-term').textContent = c.term;
+    document.getElementById('c-def').textContent = c.def;
+    document.getElementById('c-ref').textContent = c.ref;
+    document.getElementById('c-count').textContent = (pos + 1) + ' / ' + CARDS.length;
+  }
+  card.addEventListener('click', function(){ card.classList.toggle('flipped'); });
+  document.getElementById('c-next').onclick = function(){ pos = (pos + 1) % CARDS.length; show(); };
+  document.getElementById('c-prev').onclick = function(){ pos = (pos - 1 + CARDS.length) % CARDS.length; show(); };
+  document.getElementById('c-shuf').onclick = function(){
+    for (var i = order.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = order[i]; order[i] = order[j]; order[j] = t; }
+    pos = 0; show();
+  };
+  show();
+})();
+</script>
+<script>
+(function(){
+  var BANK = {"lesson": 25, "draw": {"tf_practiced": 5, "tf_new": 5, "fill": 2, "mc": 2, "mc_algo": 2, "match": 1, "match_items": 5, "num": 2}, "tf_new": [{"s": "Σε έναν δισδιάστατο πίνακα κάθε στοιχείο προσδιορίζεται από δύο δείκτες: γραμμή και στήλη.", "a": "Σ", "see": ["#s-9-3", "Δύο δείκτες"]}, {"s": "Ένας πίνακας Α[30, 10] έχει 300 στοιχεία.", "a": "Σ", "see": ["#s-9-3", "Δύο δείκτες"]}, {"s": "Τα στοιχεία ενός δισδιάστατου πίνακα μπορεί να είναι διαφορετικού τύπου σε κάθε στήλη.", "a": "Λ", "see": ["#s-9-3", "Δύο δείκτες"]}, {"s": "Η επεξεργασία των δισδιάστατων πινάκων γίνεται με εμφωλευμένες εντολές ΓΙΑ.", "a": "Σ", "see": ["#s-4-2", "Ανά γραμμή ή ανά στήλη"]}, {"s": "Για να γεμίσει ο πίνακας ανά στήλη, ο εξωτερικός βρόχος είναι αυτός του δείκτη της στήλης.", "a": "Σ", "see": ["#s-4-2", "Ανά γραμμή ή ανά στήλη"]}, {"s": "Ο μέσος όρος μιας γραμμής ενός πίνακα 5 × 8 διαιρείται με το 5.", "a": "Λ", "see": ["#s-2", "Αθροίσματα και μέγιστα"]}, {"s": "Για το άθροισμα κάθε στήλης, ο εξωτερικός βρόχος είναι του j και ο αθροιστής μηδενίζεται μέσα του.", "a": "Σ", "see": ["#s-2", "Αθροίσματα και μέγιστα"]}, {"s": "Ένας πίνακας Α[5, 8] αντιγράφεται ανά γραμμή σε Β[40] με Β[(i - 1) * 8 + j] ← Α[i, j].", "a": "Σ", "see": ["#s-4", "Ξεδίπλωμα σε μονοδιάστατο"]}, {"s": "Η κύρια διαγώνιος ενός τετραγωνικού πίνακα έχει τα στοιχεία με i = j.", "a": "Σ", "see": ["#s-5", "Τετραγωνικοί πίνακες"]}, {"s": "Η δευτερεύουσα διαγώνιος ενός πίνακα Ν × Ν έχει τα στοιχεία με i + j = Ν + 1.", "a": "Σ", "see": ["#s-5", "Τετραγωνικοί πίνακες"]}, {"s": "Για την αναζήτηση σε δισδιάστατο πίνακα που σταματά μόλις βρεθεί το στοιχείο, χρειάζονται δύο ΟΣΟ με σημαία.", "a": "Σ", "see": ["#sol-4", "Λυμένο 4"]}, {"s": "Μετά το διπλό ΓΙΑ του γεμίσματος ενός Α[5, 8], το Α[i, j] είναι το τελευταίο στοιχείο.", "a": "Λ", "see": ["#s-4-2", "Ανά γραμμή ή ανά στήλη"]}], "fill": [{"t": "Σε ένα στοιχείο δισδιάστατου πίνακα, ο πρώτος δείκτης δείχνει τη [γραμμή|στήλη|τιμή] και ο δεύτερος τη [στήλη|γραμμή|τιμή]. Ένας πίνακας 4 γραμμών και 6 στηλών έχει [24|10|46] στοιχεία.", "see": ["#s-9-3", "Δύο δείκτες"]}, {"t": "Για τα αθροίσματα των γραμμών, ο εξωτερικός βρόχος είναι του [i|j|σ] και ο αθροιστής [μηδενίζεται μέσα στον εξωτερικό βρόχο|μηδενίζεται μία φορά στην αρχή|δεν μηδενίζεται].", "see": ["#s-2", "Αθροίσματα και μέγιστα"]}, {"t": "Η κύρια διαγώνιος ενός τετραγωνικού πίνακα έχει τα στοιχεία με [i = j|i + j = Ν + 1|i > j]. Η δευτερεύουσα έχει τα στοιχεία με [i + j = Ν + 1|i = j|i < j].", "see": ["#s-5", "Τετραγωνικοί πίνακες"]}], "mc": [{"q": "Πόσα στοιχεία έχει ο πίνακας ΚΤ_ΓΡ[5, 12];", "opts": ["60", "17", "12", "5"], "a": 0, "see": ["#s-9-3", "Δύο δείκτες"]}, {"q": "Σε πίνακα Α[5, 8], ποιο τμήμα αθροίζει σωστά τη 2η γραμμή;", "opts": ["ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 8: σ ← σ + Α[2, j]", "ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 5: σ ← σ + Α[2, j]", "ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 5: σ ← σ + Α[i, 2]", "ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 8: σ ← σ + Α[i, 2]"], "a": 0, "see": ["#s-2", "Αθροίσματα και μέγιστα"]}, {"q": "Σε πίνακα Ν × Ν, ποια στοιχεία είναι πάνω από την κύρια διαγώνιο;", "opts": ["όσα έχουν i < j", "όσα έχουν i > j", "όσα έχουν i = j", "όσα έχουν i + j = Ν + 1"], "a": 0, "see": ["#s-5", "Τετραγωνικοί πίνακες"]}, {"q": "Στο Α[5, 8] ανά γραμμή σε Β[40], σε ποια θέση του Β πάει το Α[2, 3];", "opts": ["11", "8", "13", "6"], "a": 0, "see": ["#s-4", "Ξεδίπλωμα σε μονοδιάστατο"]}, {"q": "Στους κριτές του Λυμένου 5, ο τελικός βαθμός είναι ο μέσος όρος χωρίς τον μικρότερο και τον μεγαλύτερο. Αφού ταξινομηθεί η γραμμή, ποιες θέσεις αθροίζονται για 5 κριτές;", "opts": ["2 έως 4", "1 έως 5", "1 έως 3", "2 έως 5"], "a": 0, "see": ["#sol-5", "Λυμένο 5"]}], "mc_algo": [{"q": "Λυμένο 4 (σε ποια θέση κάθεται;). Ποιο πρόγραμμα βρίσκει σωστά σειρά και θέση;", "code": true, "opts": ["ΠΡΟΓΡΑΜΜΑ Κράτηση\nΣΤΑΘΕΡΕΣ\n  Σ = 4\n  Θ = 6\nΜΕΤΑΒΛΗΤΕΣ\n  ΧΑΡΑΚΤΗΡΕΣ: ΚΡ[Σ, Θ], όνομα\n  ΑΚΕΡΑΙΕΣ: i, j\n  ΛΟΓΙΚΕΣ: βρέθηκε\nΑΡΧΗ\n  ! κάθε θέση έχει το όνομα της κράτησης ή '-' αν είναι ελεύθερη\n  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Σ\n    ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Θ\n      ΔΙΑΒΑΣΕ ΚΡ[i, j]\n    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ΓΡΑΨΕ 'Όνομα κράτησης:'\n  ΔΙΑΒΑΣΕ όνομα\n  βρέθηκε <- ΨΕΥΔΗΣ\n  i <- 1\n  ΟΣΟ i <= Σ ΚΑΙ βρέθηκε = ΨΕΥΔΗΣ ΕΠΑΝΑΛΑΒΕ\n    j <- 1\n    ΟΣΟ j <= Θ ΚΑΙ βρέθηκε = ΨΕΥΔΗΣ ΕΠΑΝΑΛΑΒΕ\n      ΑΝ ΚΡ[i, j] = όνομα ΤΟΤΕ\n        βρέθηκε <- ΑΛΗΘΗΣ\n      ΑΛΛΙΩΣ\n        j <- j + 1\n      ΤΕΛΟΣ_ΑΝ\n    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n    ΑΝ βρέθηκε = ΨΕΥΔΗΣ ΤΟΤΕ\n      i <- i + 1\n    ΤΕΛΟΣ_ΑΝ\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ΑΝ βρέθηκε = ΑΛΗΘΗΣ ΤΟΤΕ\n    ΓΡΑΨΕ όνομα, ': σειρά', i, ', θέση', j\n  ΑΛΛΙΩΣ\n    ΓΡΑΨΕ 'Δεν υπάρχει κράτηση με όνομα', όνομα\n  ΤΕΛΟΣ_ΑΝ\nΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ", "ΠΡΟΓΡΑΜΜΑ Κράτηση\nΣΤΑΘΕΡΕΣ\n  Σ = 4\n  Θ = 6\nΜΕΤΑΒΛΗΤΕΣ\n  ΧΑΡΑΚΤΗΡΕΣ: ΚΡ[Σ, Θ], όνομα\n  ΑΚΕΡΑΙΕΣ: i, j\n  ΛΟΓΙΚΕΣ: βρέθηκε\nΑΡΧΗ\n  ! κάθε θέση έχει το όνομα της κράτησης ή '-' αν είναι ελεύθερη\n  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Σ\n    ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Θ\n      ΔΙΑΒΑΣΕ ΚΡ[i, j]\n    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ΓΡΑΨΕ 'Όνομα κράτησης:'\n  ΔΙΑΒΑΣΕ όνομα\n  βρέθηκε <- ΨΕΥΔΗΣ\n  i <- 1\n  j <- 1\n  ΟΣΟ i <= Σ ΚΑΙ βρέθηκε = ΨΕΥΔΗΣ ΕΠΑΝΑΛΑΒΕ\n    ΟΣΟ j <= Θ ΚΑΙ βρέθηκε = ΨΕΥΔΗΣ ΕΠΑΝΑΛΑΒΕ\n      ΑΝ ΚΡ[i, j] = όνομα ΤΟΤΕ\n        βρέθηκε <- ΑΛΗΘΗΣ\n      ΑΛΛΙΩΣ\n        j <- j + 1\n      ΤΕΛΟΣ_ΑΝ\n    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n    ΑΝ βρέθηκε = ΨΕΥΔΗΣ ΤΟΤΕ\n      i <- i + 1\n    ΤΕΛΟΣ_ΑΝ\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ΑΝ βρέθηκε = ΑΛΗΘΗΣ ΤΟΤΕ\n    ΓΡΑΨΕ όνομα, ': σειρά', i, ', θέση', j\n  ΑΛΛΙΩΣ\n    ΓΡΑΨΕ 'Δεν υπάρχει κράτηση με όνομα', όνομα\n  ΤΕΛΟΣ_ΑΝ\nΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ", "ΠΡΟΓΡΑΜΜΑ Κράτηση\nΣΤΑΘΕΡΕΣ\n  Σ = 4\n  Θ = 6\nΜΕΤΑΒΛΗΤΕΣ\n  ΧΑΡΑΚΤΗΡΕΣ: ΚΡ[Σ, Θ], όνομα\n  ΑΚΕΡΑΙΕΣ: i, j\n  ΛΟΓΙΚΕΣ: βρέθηκε\nΑΡΧΗ\n  ! κάθε θέση έχει το όνομα της κράτησης ή '-' αν είναι ελεύθερη\n  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Σ\n    ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Θ\n      ΔΙΑΒΑΣΕ ΚΡ[i, j]\n    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ΓΡΑΨΕ 'Όνομα κράτησης:'\n  ΔΙΑΒΑΣΕ όνομα\n  βρέθηκε <- ΨΕΥΔΗΣ\n  i <- 1\n  ΟΣΟ i <= Σ ΚΑΙ βρέθηκε = ΨΕΥΔΗΣ ΕΠΑΝΑΛΑΒΕ\n    j <- 1\n    ΟΣΟ j <= Θ ΚΑΙ βρέθηκε = ΨΕΥΔΗΣ ΕΠΑΝΑΛΑΒΕ\n      ΑΝ ΚΡ[i, j] = όνομα ΤΟΤΕ\n        βρέθηκε <- ΑΛΗΘΗΣ\n      ΑΛΛΙΩΣ\n        j <- j + 1\n      ΤΕΛΟΣ_ΑΝ\n    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n    i <- i + 1\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ΑΝ βρέθηκε = ΑΛΗΘΗΣ ΤΟΤΕ\n    ΓΡΑΨΕ όνομα, ': σειρά', i, ', θέση', j\n  ΑΛΛΙΩΣ\n    ΓΡΑΨΕ 'Δεν υπάρχει κράτηση με όνομα', όνομα\n  ΤΕΛΟΣ_ΑΝ\nΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ", "ΠΡΟΓΡΑΜΜΑ Κράτηση\nΣΤΑΘΕΡΕΣ\n  Σ = 4\n  Θ = 6\nΜΕΤΑΒΛΗΤΕΣ\n  ΧΑΡΑΚΤΗΡΕΣ: ΚΡ[Σ, Θ], όνομα\n  ΑΚΕΡΑΙΕΣ: i, j\n  ΛΟΓΙΚΕΣ: βρέθηκε\nΑΡΧΗ\n  ! κάθε θέση έχει το όνομα της κράτησης ή '-' αν είναι ελεύθερη\n  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Σ\n    ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Θ\n      ΔΙΑΒΑΣΕ ΚΡ[i, j]\n    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ΓΡΑΨΕ 'Όνομα κράτησης:'\n  ΔΙΑΒΑΣΕ όνομα\n  βρέθηκε <- ΨΕΥΔΗΣ\n  i <- 1\n  ΟΣΟ i <= Σ ΚΑΙ βρέθηκε = ΨΕΥΔΗΣ ΕΠΑΝΑΛΑΒΕ\n    j <- 1\n    ΟΣΟ j <= Σ ΚΑΙ βρέθηκε = ΨΕΥΔΗΣ ΕΠΑΝΑΛΑΒΕ\n      ΑΝ ΚΡ[i, j] = όνομα ΤΟΤΕ\n        βρέθηκε <- ΑΛΗΘΗΣ\n      ΑΛΛΙΩΣ\n        j <- j + 1\n      ΤΕΛΟΣ_ΑΝ\n    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n    ΑΝ βρέθηκε = ΨΕΥΔΗΣ ΤΟΤΕ\n      i <- i + 1\n    ΤΕΛΟΣ_ΑΝ\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ΑΝ βρέθηκε = ΑΛΗΘΗΣ ΤΟΤΕ\n    ΓΡΑΨΕ όνομα, ': σειρά', i, ', θέση', j\n  ΑΛΛΙΩΣ\n    ΓΡΑΨΕ 'Δεν υπάρχει κράτηση με όνομα', όνομα\n  ΤΕΛΟΣ_ΑΝ\nΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ"], "a": 0, "why": "Το j ξαναρχίζει από 1 σε κάθε σειρά, και τρέχει ως το πλήθος των θέσεων (Θ). Το i αυξάνεται μόνο αν δεν βρέθηκε το όνομα, ώστε να δείχνει τη σωστή σειρά.", "see": ["#sol-4", "Λυμένο 4"]}, {"q": "Λυμένο 5 (οι κριτές). Ποιο πρόγραμμα βρίσκει σωστά τους τελικούς βαθμούς και τον νικητή;", "code": true, "opts": ["ΠΡΟΓΡΑΜΜΑ Κριτές\nΣΤΑΘΕΡΕΣ\n  Α = 4\n  Κ = 5\nΜΕΤΑΒΛΗΤΕΣ\n  ΧΑΡΑΚΤΗΡΕΣ: ΟΝ[Α]\n  ΠΡΑΓΜΑΤΙΚΕΣ: Β[Α, Κ], ΤΕΛ[Α], τ, σ\n  ΑΚΕΡΑΙΕΣ: α, i, j, καλ\nΑΡΧΗ\n  ΓΙΑ α ΑΠΟ 1 ΜΕΧΡΙ Α\n    ΔΙΑΒΑΣΕ ΟΝ[α]\n    ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Κ\n      ΔΙΑΒΑΣΕ Β[α, j]\n    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ! ταξινόμηση ΚΑΘΕ γραμμής (αύξουσα) με φυσαλίδα\n  ΓΙΑ α ΑΠΟ 1 ΜΕΧΡΙ Α\n    ΓΙΑ i ΑΠΟ 2 ΜΕΧΡΙ Κ\n      ΓΙΑ j ΑΠΟ Κ ΜΕΧΡΙ i ΜΕ_ΒΗΜΑ -1\n        ΑΝ Β[α, j - 1] > Β[α, j] ΤΟΤΕ\n          τ <- Β[α, j - 1]\n          Β[α, j - 1] <- Β[α, j]\n          Β[α, j] <- τ\n        ΤΕΛΟΣ_ΑΝ\n      ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ! τελικός βαθμός: μέσος όρος χωρίς τον μικρότερο (θέση 1) και τον μεγαλύτερο (θέση Κ)\n  καλ <- 1\n  ΓΙΑ α ΑΠΟ 1 ΜΕΧΡΙ Α\n    σ <- 0\n    ΓΙΑ j ΑΠΟ 2 ΜΕΧΡΙ Κ - 1\n      σ <- σ + Β[α, j]\n    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n    ΤΕΛ[α] <- σ / (Κ - 2)\n    ΓΡΑΨΕ ΟΝ[α], ':', ΤΕΛ[α]\n    ΑΝ ΤΕΛ[α] > ΤΕΛ[καλ] ΤΟΤΕ\n      καλ <- α\n    ΤΕΛΟΣ_ΑΝ\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ΓΡΑΨΕ 'Νικητής:', ΟΝ[καλ]\nΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ", "ΠΡΟΓΡΑΜΜΑ Κριτές\nΣΤΑΘΕΡΕΣ\n  Α = 4\n  Κ = 5\nΜΕΤΑΒΛΗΤΕΣ\n  ΧΑΡΑΚΤΗΡΕΣ: ΟΝ[Α]\n  ΠΡΑΓΜΑΤΙΚΕΣ: Β[Α, Κ], ΤΕΛ[Α], τ, σ\n  ΑΚΕΡΑΙΕΣ: α, i, j, καλ\nΑΡΧΗ\n  ΓΙΑ α ΑΠΟ 1 ΜΕΧΡΙ Α\n    ΔΙΑΒΑΣΕ ΟΝ[α]\n    ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Κ\n      ΔΙΑΒΑΣΕ Β[α, j]\n    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ! ταξινόμηση ΚΑΘΕ γραμμής (αύξουσα) με φυσαλίδα\n  ΓΙΑ α ΑΠΟ 1 ΜΕΧΡΙ Α\n    ΓΙΑ i ΑΠΟ 2 ΜΕΧΡΙ Κ\n      ΓΙΑ j ΑΠΟ Κ ΜΕΧΡΙ i ΜΕ_ΒΗΜΑ -1\n        ΑΝ Β[α, j - 1] > Β[α, j] ΤΟΤΕ\n          τ <- Β[α, j - 1]\n          Β[α, j - 1] <- Β[α, j]\n          Β[α, j] <- τ\n        ΤΕΛΟΣ_ΑΝ\n      ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ! τελικός βαθμός: μέσος όρος χωρίς τον μικρότερο (θέση 1) και τον μεγαλύτερο (θέση Κ)\n  καλ <- 1\n  ΓΙΑ α ΑΠΟ 1 ΜΕΧΡΙ Α\n    σ <- 0\n    ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Κ\n      σ <- σ + Β[α, j]\n    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n    ΤΕΛ[α] <- σ / (Κ - 2)\n    ΓΡΑΨΕ ΟΝ[α], ':', ΤΕΛ[α]\n    ΑΝ ΤΕΛ[α] > ΤΕΛ[καλ] ΤΟΤΕ\n      καλ <- α\n    ΤΕΛΟΣ_ΑΝ\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ΓΡΑΨΕ 'Νικητής:', ΟΝ[καλ]\nΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ", "ΠΡΟΓΡΑΜΜΑ Κριτές\nΣΤΑΘΕΡΕΣ\n  Α = 4\n  Κ = 5\nΜΕΤΑΒΛΗΤΕΣ\n  ΧΑΡΑΚΤΗΡΕΣ: ΟΝ[Α]\n  ΠΡΑΓΜΑΤΙΚΕΣ: Β[Α, Κ], ΤΕΛ[Α], τ, σ\n  ΑΚΕΡΑΙΕΣ: α, i, j, καλ\nΑΡΧΗ\n  ΓΙΑ α ΑΠΟ 1 ΜΕΧΡΙ Α\n    ΔΙΑΒΑΣΕ ΟΝ[α]\n    ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Κ\n      ΔΙΑΒΑΣΕ Β[α, j]\n    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ! ταξινόμηση ΚΑΘΕ γραμμής (αύξουσα) με φυσαλίδα\n  ΓΙΑ α ΑΠΟ 1 ΜΕΧΡΙ Α\n    ΓΙΑ i ΑΠΟ 2 ΜΕΧΡΙ Κ\n      ΓΙΑ j ΑΠΟ Κ ΜΕΧΡΙ i ΜΕ_ΒΗΜΑ -1\n        ΑΝ Β[α, j - 1] > Β[α, j] ΤΟΤΕ\n          τ <- Β[α, j - 1]\n          Β[α, j - 1] <- Β[α, j]\n          Β[α, j] <- τ\n        ΤΕΛΟΣ_ΑΝ\n      ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ! τελικός βαθμός: μέσος όρος χωρίς τον μικρότερο (θέση 1) και τον μεγαλύτερο (θέση Κ)\n  καλ <- 1\n  σ <- 0\n  ΓΙΑ α ΑΠΟ 1 ΜΕΧΡΙ Α\n    ΓΙΑ j ΑΠΟ 2 ΜΕΧΡΙ Κ - 1\n      σ <- σ + Β[α, j]\n    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n    ΤΕΛ[α] <- σ / (Κ - 2)\n    ΓΡΑΨΕ ΟΝ[α], ':', ΤΕΛ[α]\n    ΑΝ ΤΕΛ[α] > ΤΕΛ[καλ] ΤΟΤΕ\n      καλ <- α\n    ΤΕΛΟΣ_ΑΝ\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ΓΡΑΨΕ 'Νικητής:', ΟΝ[καλ]\nΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ", "ΠΡΟΓΡΑΜΜΑ Κριτές\nΣΤΑΘΕΡΕΣ\n  Α = 4\n  Κ = 5\nΜΕΤΑΒΛΗΤΕΣ\n  ΧΑΡΑΚΤΗΡΕΣ: ΟΝ[Α]\n  ΠΡΑΓΜΑΤΙΚΕΣ: Β[Α, Κ], ΤΕΛ[Α], τ, σ\n  ΑΚΕΡΑΙΕΣ: α, i, j, καλ\nΑΡΧΗ\n  ΓΙΑ α ΑΠΟ 1 ΜΕΧΡΙ Α\n    ΔΙΑΒΑΣΕ ΟΝ[α]\n    ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Κ\n      ΔΙΑΒΑΣΕ Β[α, j]\n    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ! ταξινόμηση ΚΑΘΕ γραμμής (αύξουσα) με φυσαλίδα\n  ΓΙΑ α ΑΠΟ 1 ΜΕΧΡΙ Α\n    ΓΙΑ i ΑΠΟ 2 ΜΕΧΡΙ Κ\n      ΓΙΑ j ΑΠΟ Κ ΜΕΧΡΙ i ΜΕ_ΒΗΜΑ -1\n        ΑΝ Β[α, j - 1] > Β[α, j] ΤΟΤΕ\n          τ <- Β[α, j - 1]\n          Β[α, j - 1] <- Β[α, j]\n          Β[α, j] <- τ\n        ΤΕΛΟΣ_ΑΝ\n      ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ! τελικός βαθμός: μέσος όρος χωρίς τον μικρότερο (θέση 1) και τον μεγαλύτερο (θέση Κ)\n  καλ <- 1\n  ΓΙΑ α ΑΠΟ 1 ΜΕΧΡΙ Α\n    σ <- 0\n    ΓΙΑ j ΑΠΟ 2 ΜΕΧΡΙ Κ - 1\n      σ <- σ + Β[α, j]\n    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n    ΤΕΛ[α] <- σ / Κ\n    ΓΡΑΨΕ ΟΝ[α], ':', ΤΕΛ[α]\n    ΑΝ ΤΕΛ[α] > ΤΕΛ[καλ] ΤΟΤΕ\n      καλ <- α\n    ΤΕΛΟΣ_ΑΝ\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ΓΡΑΨΕ 'Νικητής:', ΟΝ[καλ]\nΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ"], "a": 0, "why": "Ταξινομούμε κάθε γραμμή σε αύξουσα, οπότε ο μικρότερος είναι στη θέση 1 και ο μεγαλύτερος στη θέση Κ. Αθροίζουμε τις θέσεις 2 έως Κ − 1, με αθροιστή που μηδενίζεται για κάθε αθλητή.", "see": ["#sol-5", "Λυμένο 5"]}], "match": [{"q": "Σε πίνακα 4 × 4, πού βρίσκεται κάθε στοιχείο;", "opts": ["κύρια διαγώνιος", "δευτερεύουσα διαγώνιος", "πάνω από την κύρια", "κάτω από την κύρια"], "code": true, "see": ["#s-5", "Τετραγωνικοί πίνακες"], "items": [["Α[1, 1]", "κύρια διαγώνιος"], ["Α[3, 3]", "κύρια διαγώνιος"], ["Α[1, 4]", "δευτερεύουσα διαγώνιος"], ["Α[4, 1]", "δευτερεύουσα διαγώνιος"], ["Α[1, 2]", "πάνω από την κύρια"], ["Α[2, 4]", "πάνω από την κύρια"], ["Α[3, 1]", "κάτω από την κύρια"], ["Α[4, 2]", "κάτω από την κύρια"]]}, {"q": "Ο πίνακας είναι Α[5, 8]. Είναι σωστό κάθε τμήμα;", "opts": ["σωστό", "λάθος"], "code": true, "see": ["#s-4-2", "Ανά γραμμή ή ανά στήλη"], "items": [["άθροισμα 3ης στήλης: ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 5, σ ← σ + Α[i, 3]", "σωστό"], ["άθροισμα 2ης γραμμής: ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 5, σ ← σ + Α[2, j]", "λάθος"], ["γέμισμα ανά στήλη: ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 8, ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 5, ΔΙΑΒΑΣΕ Α[i, j]", "σωστό"], ["μέσος όρος γραμμής: … ΓΡΑΨΕ σ / 5", "λάθος"], ["εμφάνιση 5ης γραμμής: ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 8, ΓΡΑΨΕ Α[5, j]", "σωστό"], ["Β[(i - 1) * 8 + j] ← Α[i, j]", "σωστό"], ["Β[(i - 1) * 5 + j] ← Α[i, j]", "λάθος"]]}], "num": [{"variants": [{"v": {"S": "7, 8, 9, 6, 10"}, "code": "ΠΡΟΓΡΑΜΜΑ Κριτές\nΣΤΑΘΕΡΕΣ\n  Α = 4\n  Κ = 5\nΜΕΤΑΒΛΗΤΕΣ\n  ΧΑΡΑΚΤΗΡΕΣ: ΟΝ[Α]\n  ΠΡΑΓΜΑΤΙΚΕΣ: Β[Α, Κ], ΤΕΛ[Α], τ, σ\n  ΑΚΕΡΑΙΕΣ: α, i, j, καλ\nΑΡΧΗ\n  ΓΙΑ α ΑΠΟ 1 ΜΕΧΡΙ Α\n    ΔΙΑΒΑΣΕ ΟΝ[α]\n    ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Κ\n      ΔΙΑΒΑΣΕ Β[α, j]\n    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ! ταξινόμηση ΚΑΘΕ γραμμής (αύξουσα) με φυσαλίδα\n  ΓΙΑ α ΑΠΟ 1 ΜΕΧΡΙ Α\n    ΓΙΑ i ΑΠΟ 2 ΜΕΧΡΙ Κ\n      ΓΙΑ j ΑΠΟ Κ ΜΕΧΡΙ i ΜΕ_ΒΗΜΑ -1\n        ΑΝ Β[α, j - 1] > Β[α, j] ΤΟΤΕ\n          τ <- Β[α, j - 1]\n          Β[α, j - 1] <- Β[α, j]\n          Β[α, j] <- τ\n        ΤΕΛΟΣ_ΑΝ\n      ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ! τελικός βαθμός: μέσος όρος χωρίς τον μικρότερο (θέση 1) και τον μεγαλύτερο (θέση Κ)\n  καλ <- 1\n  ΓΙΑ α ΑΠΟ 1 ΜΕΧΡΙ Α\n    σ <- 0\n    ΓΙΑ j ΑΠΟ 2 ΜΕΧΡΙ Κ - 1\n      σ <- σ + Β[α, j]\n    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n    ΤΕΛ[α] <- σ / (Κ - 2)\n    ΓΡΑΨΕ ΟΝ[α], ':', ΤΕΛ[α]\n    ΑΝ ΤΕΛ[α] > ΤΕΛ[καλ] ΤΟΤΕ\n      καλ <- α\n    ΤΕΛΟΣ_ΑΝ\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ΓΡΑΨΕ 'Νικητής:', ΟΝ[καλ]\nΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ", "a": "8", "q": "Ο αθλητής Α παίρνει από τους 5 κριτές 7, 8, 9, 6, 10. Ποιος είναι ο τελικός του βαθμός;"}, {"v": {"S": "9, 9, 9, 9, 9"}, "code": "ΠΡΟΓΡΑΜΜΑ Κριτές\nΣΤΑΘΕΡΕΣ\n  Α = 4\n  Κ = 5\nΜΕΤΑΒΛΗΤΕΣ\n  ΧΑΡΑΚΤΗΡΕΣ: ΟΝ[Α]\n  ΠΡΑΓΜΑΤΙΚΕΣ: Β[Α, Κ], ΤΕΛ[Α], τ, σ\n  ΑΚΕΡΑΙΕΣ: α, i, j, καλ\nΑΡΧΗ\n  ΓΙΑ α ΑΠΟ 1 ΜΕΧΡΙ Α\n    ΔΙΑΒΑΣΕ ΟΝ[α]\n    ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Κ\n      ΔΙΑΒΑΣΕ Β[α, j]\n    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ! ταξινόμηση ΚΑΘΕ γραμμής (αύξουσα) με φυσαλίδα\n  ΓΙΑ α ΑΠΟ 1 ΜΕΧΡΙ Α\n    ΓΙΑ i ΑΠΟ 2 ΜΕΧΡΙ Κ\n      ΓΙΑ j ΑΠΟ Κ ΜΕΧΡΙ i ΜΕ_ΒΗΜΑ -1\n        ΑΝ Β[α, j - 1] > Β[α, j] ΤΟΤΕ\n          τ <- Β[α, j - 1]\n          Β[α, j - 1] <- Β[α, j]\n          Β[α, j] <- τ\n        ΤΕΛΟΣ_ΑΝ\n      ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ! τελικός βαθμός: μέσος όρος χωρίς τον μικρότερο (θέση 1) και τον μεγαλύτερο (θέση Κ)\n  καλ <- 1\n  ΓΙΑ α ΑΠΟ 1 ΜΕΧΡΙ Α\n    σ <- 0\n    ΓΙΑ j ΑΠΟ 2 ΜΕΧΡΙ Κ - 1\n      σ <- σ + Β[α, j]\n    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n    ΤΕΛ[α] <- σ / (Κ - 2)\n    ΓΡΑΨΕ ΟΝ[α], ':', ΤΕΛ[α]\n    ΑΝ ΤΕΛ[α] > ΤΕΛ[καλ] ΤΟΤΕ\n      καλ <- α\n    ΤΕΛΟΣ_ΑΝ\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ΓΡΑΨΕ 'Νικητής:', ΟΝ[καλ]\nΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ", "a": "9", "q": "Ο αθλητής Α παίρνει από τους 5 κριτές 9, 9, 9, 9, 9. Ποιος είναι ο τελικός του βαθμός;"}, {"v": {"S": "5, 10, 9, 7, 1"}, "code": "ΠΡΟΓΡΑΜΜΑ Κριτές\nΣΤΑΘΕΡΕΣ\n  Α = 4\n  Κ = 5\nΜΕΤΑΒΛΗΤΕΣ\n  ΧΑΡΑΚΤΗΡΕΣ: ΟΝ[Α]\n  ΠΡΑΓΜΑΤΙΚΕΣ: Β[Α, Κ], ΤΕΛ[Α], τ, σ\n  ΑΚΕΡΑΙΕΣ: α, i, j, καλ\nΑΡΧΗ\n  ΓΙΑ α ΑΠΟ 1 ΜΕΧΡΙ Α\n    ΔΙΑΒΑΣΕ ΟΝ[α]\n    ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Κ\n      ΔΙΑΒΑΣΕ Β[α, j]\n    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ! ταξινόμηση ΚΑΘΕ γραμμής (αύξουσα) με φυσαλίδα\n  ΓΙΑ α ΑΠΟ 1 ΜΕΧΡΙ Α\n    ΓΙΑ i ΑΠΟ 2 ΜΕΧΡΙ Κ\n      ΓΙΑ j ΑΠΟ Κ ΜΕΧΡΙ i ΜΕ_ΒΗΜΑ -1\n        ΑΝ Β[α, j - 1] > Β[α, j] ΤΟΤΕ\n          τ <- Β[α, j - 1]\n          Β[α, j - 1] <- Β[α, j]\n          Β[α, j] <- τ\n        ΤΕΛΟΣ_ΑΝ\n      ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ! τελικός βαθμός: μέσος όρος χωρίς τον μικρότερο (θέση 1) και τον μεγαλύτερο (θέση Κ)\n  καλ <- 1\n  ΓΙΑ α ΑΠΟ 1 ΜΕΧΡΙ Α\n    σ <- 0\n    ΓΙΑ j ΑΠΟ 2 ΜΕΧΡΙ Κ - 1\n      σ <- σ + Β[α, j]\n    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n    ΤΕΛ[α] <- σ / (Κ - 2)\n    ΓΡΑΨΕ ΟΝ[α], ':', ΤΕΛ[α]\n    ΑΝ ΤΕΛ[α] > ΤΕΛ[καλ] ΤΟΤΕ\n      καλ <- α\n    ΤΕΛΟΣ_ΑΝ\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ΓΡΑΨΕ 'Νικητής:', ΟΝ[καλ]\nΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ", "a": "7", "q": "Ο αθλητής Α παίρνει από τους 5 κριτές 5, 10, 9, 7, 1. Ποιος είναι ο τελικός του βαθμός;"}, {"v": {"S": "2, 9, 4, 8, 6"}, "code": "ΠΡΟΓΡΑΜΜΑ Κριτές\nΣΤΑΘΕΡΕΣ\n  Α = 4\n  Κ = 5\nΜΕΤΑΒΛΗΤΕΣ\n  ΧΑΡΑΚΤΗΡΕΣ: ΟΝ[Α]\n  ΠΡΑΓΜΑΤΙΚΕΣ: Β[Α, Κ], ΤΕΛ[Α], τ, σ\n  ΑΚΕΡΑΙΕΣ: α, i, j, καλ\nΑΡΧΗ\n  ΓΙΑ α ΑΠΟ 1 ΜΕΧΡΙ Α\n    ΔΙΑΒΑΣΕ ΟΝ[α]\n    ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Κ\n      ΔΙΑΒΑΣΕ Β[α, j]\n    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ! ταξινόμηση ΚΑΘΕ γραμμής (αύξουσα) με φυσαλίδα\n  ΓΙΑ α ΑΠΟ 1 ΜΕΧΡΙ Α\n    ΓΙΑ i ΑΠΟ 2 ΜΕΧΡΙ Κ\n      ΓΙΑ j ΑΠΟ Κ ΜΕΧΡΙ i ΜΕ_ΒΗΜΑ -1\n        ΑΝ Β[α, j - 1] > Β[α, j] ΤΟΤΕ\n          τ <- Β[α, j - 1]\n          Β[α, j - 1] <- Β[α, j]\n          Β[α, j] <- τ\n        ΤΕΛΟΣ_ΑΝ\n      ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ! τελικός βαθμός: μέσος όρος χωρίς τον μικρότερο (θέση 1) και τον μεγαλύτερο (θέση Κ)\n  καλ <- 1\n  ΓΙΑ α ΑΠΟ 1 ΜΕΧΡΙ Α\n    σ <- 0\n    ΓΙΑ j ΑΠΟ 2 ΜΕΧΡΙ Κ - 1\n      σ <- σ + Β[α, j]\n    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n    ΤΕΛ[α] <- σ / (Κ - 2)\n    ΓΡΑΨΕ ΟΝ[α], ':', ΤΕΛ[α]\n    ΑΝ ΤΕΛ[α] > ΤΕΛ[καλ] ΤΟΤΕ\n      καλ <- α\n    ΤΕΛΟΣ_ΑΝ\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ΓΡΑΨΕ 'Νικητής:', ΟΝ[καλ]\nΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ", "a": "6", "q": "Ο αθλητής Α παίρνει από τους 5 κριτές 2, 9, 4, 8, 6. Ποιος είναι ο τελικός του βαθμός;"}], "q": "Λυμένο 5 (οι κριτές).", "see": ["#sol-5", "Λυμένο 5"]}, {"variants": [{"v": {"N": "Νίκος"}, "code": "ΠΡΟΓΡΑΜΜΑ Κράτηση\nΣΤΑΘΕΡΕΣ\n  Σ = 4\n  Θ = 6\nΜΕΤΑΒΛΗΤΕΣ\n  ΧΑΡΑΚΤΗΡΕΣ: ΚΡ[Σ, Θ], όνομα\n  ΑΚΕΡΑΙΕΣ: i, j\n  ΛΟΓΙΚΕΣ: βρέθηκε\nΑΡΧΗ\n  ! κάθε θέση έχει το όνομα της κράτησης ή '-' αν είναι ελεύθερη\n  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Σ\n    ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Θ\n      ΔΙΑΒΑΣΕ ΚΡ[i, j]\n    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ΓΡΑΨΕ 'Όνομα κράτησης:'\n  ΔΙΑΒΑΣΕ όνομα\n  βρέθηκε <- ΨΕΥΔΗΣ\n  i <- 1\n  ΟΣΟ i <= Σ ΚΑΙ βρέθηκε = ΨΕΥΔΗΣ ΕΠΑΝΑΛΑΒΕ\n    j <- 1\n    ΟΣΟ j <= Θ ΚΑΙ βρέθηκε = ΨΕΥΔΗΣ ΕΠΑΝΑΛΑΒΕ\n      ΑΝ ΚΡ[i, j] = όνομα ΤΟΤΕ\n        βρέθηκε <- ΑΛΗΘΗΣ\n      ΑΛΛΙΩΣ\n        j <- j + 1\n      ΤΕΛΟΣ_ΑΝ\n    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n    ΑΝ βρέθηκε = ΨΕΥΔΗΣ ΤΟΤΕ\n      i <- i + 1\n    ΤΕΛΟΣ_ΑΝ\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ΑΝ βρέθηκε = ΑΛΗΘΗΣ ΤΟΤΕ\n    ΓΡΑΨΕ όνομα, ': σειρά', i, ', θέση', j\n  ΑΛΛΙΩΣ\n    ΓΡΑΨΕ 'Δεν υπάρχει κράτηση με όνομα', όνομα\n  ΤΕΛΟΣ_ΑΝ\nΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ", "a": "2", "q": "Οι κρατήσεις είναι: Άννα σειρά 1 θέση 3 και σειρά 2 θέση 2, Νίκος σειρά 2 θέση 5, Μαρία σειρά 3 θέση 1, Ελένη σειρά 4 θέση 6. Σε ποια σειρά βρίσκει το πρόγραμμα το όνομα Νίκος;"}, {"v": {"N": "Ελένη"}, "code": "ΠΡΟΓΡΑΜΜΑ Κράτηση\nΣΤΑΘΕΡΕΣ\n  Σ = 4\n  Θ = 6\nΜΕΤΑΒΛΗΤΕΣ\n  ΧΑΡΑΚΤΗΡΕΣ: ΚΡ[Σ, Θ], όνομα\n  ΑΚΕΡΑΙΕΣ: i, j\n  ΛΟΓΙΚΕΣ: βρέθηκε\nΑΡΧΗ\n  ! κάθε θέση έχει το όνομα της κράτησης ή '-' αν είναι ελεύθερη\n  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Σ\n    ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Θ\n      ΔΙΑΒΑΣΕ ΚΡ[i, j]\n    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ΓΡΑΨΕ 'Όνομα κράτησης:'\n  ΔΙΑΒΑΣΕ όνομα\n  βρέθηκε <- ΨΕΥΔΗΣ\n  i <- 1\n  ΟΣΟ i <= Σ ΚΑΙ βρέθηκε = ΨΕΥΔΗΣ ΕΠΑΝΑΛΑΒΕ\n    j <- 1\n    ΟΣΟ j <= Θ ΚΑΙ βρέθηκε = ΨΕΥΔΗΣ ΕΠΑΝΑΛΑΒΕ\n      ΑΝ ΚΡ[i, j] = όνομα ΤΟΤΕ\n        βρέθηκε <- ΑΛΗΘΗΣ\n      ΑΛΛΙΩΣ\n        j <- j + 1\n      ΤΕΛΟΣ_ΑΝ\n    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n    ΑΝ βρέθηκε = ΨΕΥΔΗΣ ΤΟΤΕ\n      i <- i + 1\n    ΤΕΛΟΣ_ΑΝ\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ΑΝ βρέθηκε = ΑΛΗΘΗΣ ΤΟΤΕ\n    ΓΡΑΨΕ όνομα, ': σειρά', i, ', θέση', j\n  ΑΛΛΙΩΣ\n    ΓΡΑΨΕ 'Δεν υπάρχει κράτηση με όνομα', όνομα\n  ΤΕΛΟΣ_ΑΝ\nΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ", "a": "4", "q": "Οι κρατήσεις είναι: Άννα σειρά 1 θέση 3 και σειρά 2 θέση 2, Νίκος σειρά 2 θέση 5, Μαρία σειρά 3 θέση 1, Ελένη σειρά 4 θέση 6. Σε ποια σειρά βρίσκει το πρόγραμμα το όνομα Ελένη;"}, {"v": {"N": "Μαρία"}, "code": "ΠΡΟΓΡΑΜΜΑ Κράτηση\nΣΤΑΘΕΡΕΣ\n  Σ = 4\n  Θ = 6\nΜΕΤΑΒΛΗΤΕΣ\n  ΧΑΡΑΚΤΗΡΕΣ: ΚΡ[Σ, Θ], όνομα\n  ΑΚΕΡΑΙΕΣ: i, j\n  ΛΟΓΙΚΕΣ: βρέθηκε\nΑΡΧΗ\n  ! κάθε θέση έχει το όνομα της κράτησης ή '-' αν είναι ελεύθερη\n  ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ Σ\n    ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ Θ\n      ΔΙΑΒΑΣΕ ΚΡ[i, j]\n    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ΓΡΑΨΕ 'Όνομα κράτησης:'\n  ΔΙΑΒΑΣΕ όνομα\n  βρέθηκε <- ΨΕΥΔΗΣ\n  i <- 1\n  ΟΣΟ i <= Σ ΚΑΙ βρέθηκε = ΨΕΥΔΗΣ ΕΠΑΝΑΛΑΒΕ\n    j <- 1\n    ΟΣΟ j <= Θ ΚΑΙ βρέθηκε = ΨΕΥΔΗΣ ΕΠΑΝΑΛΑΒΕ\n      ΑΝ ΚΡ[i, j] = όνομα ΤΟΤΕ\n        βρέθηκε <- ΑΛΗΘΗΣ\n      ΑΛΛΙΩΣ\n        j <- j + 1\n      ΤΕΛΟΣ_ΑΝ\n    ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n    ΑΝ βρέθηκε = ΨΕΥΔΗΣ ΤΟΤΕ\n      i <- i + 1\n    ΤΕΛΟΣ_ΑΝ\n  ΤΕΛΟΣ_ΕΠΑΝΑΛΗΨΗΣ\n  ΑΝ βρέθηκε = ΑΛΗΘΗΣ ΤΟΤΕ\n    ΓΡΑΨΕ όνομα, ': σειρά', i, ', θέση', j\n  ΑΛΛΙΩΣ\n    ΓΡΑΨΕ 'Δεν υπάρχει κράτηση με όνομα', όνομα\n  ΤΕΛΟΣ_ΑΝ\nΤΕΛΟΣ_ΠΡΟΓΡΑΜΜΑΤΟΣ", "a": "3", "q": "Οι κρατήσεις είναι: Άννα σειρά 1 θέση 3 και σειρά 2 θέση 2, Νίκος σειρά 2 θέση 5, Μαρία σειρά 3 θέση 1, Ελένη σειρά 4 θέση 6. Σε ποια σειρά βρίσκει το πρόγραμμα το όνομα Μαρία;"}], "q": "Λυμένο 4 (κράτηση θέσης).", "see": ["#sol-4", "Λυμένο 4"]}], "tf_practiced": [{"s": "Σε έναν δισδιάστατο πίνακα ο πρώτος δείκτης δείχνει τη γραμμή.", "a": "Σ", "see": ["#q-25-1", "Άσκηση 25.1"]}, {"s": "Ένας πίνακας Α[30, 10] έχει 40 στοιχεία.", "a": "Λ", "see": ["#q-25-1", "Άσκηση 25.1"]}, {"s": "Τα στοιχεία ενός δισδιάστατου πίνακα μπορεί να είναι διαφορετικού τύπου ανά στήλη.", "a": "Λ", "see": ["#q-25-1", "Άσκηση 25.1"]}, {"s": "Όταν γεμίζουμε ανά στήλη, ο εξωτερικός βρόχος είναι αυτός του δείκτη της στήλης.", "a": "Σ", "see": ["#q-25-1", "Άσκηση 25.1"]}, {"s": "Όταν γεμίζουμε ανά στήλη, γράφουμε το στοιχείο ως Α[j, i].", "a": "Λ", "see": ["#q-25-1", "Άσκηση 25.1"]}, {"s": "Ο μέσος όρος μιας στήλης ενός πίνακα 5 × 8 διαιρείται με το 5.", "a": "Σ", "see": ["#q-25-1", "Άσκηση 25.1"]}, {"s": "Η κύρια διαγώνιος ενός τετραγωνικού πίνακα έχει τα στοιχεία με i = j.", "a": "Σ", "see": ["#q-25-1", "Άσκηση 25.1"]}, {"s": "Η επεξεργασία των πολυδιάστατων πινάκων γίνεται με εμφωλευμένες εντολές ΓΙΑ.", "a": "Σ", "see": ["#q-25-1", "Άσκηση 25.1"]}, {"s": "Τα περισσότερα προβλήματα αντιμετωπίζονται με μονοδιάστατους ή δισδιάστατους πίνακες.", "a": "Σ", "see": ["#q-25-1", "Άσκηση 25.1"]}, {"s": "Ένας πίνακας Θ[30, 10] και ένας πίνακας Θ[10, 30] δεν μπορούν να περιέχουν τα ίδια δεδομένα.", "a": "Λ", "see": ["#q-25-1", "Άσκηση 25.1"]}, {"s": "Άθροισμα της 3ης στήλης: σ ← 0 · ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 5 · σ ← σ + Α[i, 3]", "a": "Σ", "see": ["#q-25-4", "Άσκηση 25.4"]}, {"s": "Άθροισμα της 2ης γραμμής: σ ← 0 · ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 5 · σ ← σ + Α[2, j]", "a": "Λ", "see": ["#q-25-4", "Άσκηση 25.4"]}, {"s": "Γέμισμα ανά στήλη: ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 8 · ΓΙΑ i ΑΠΟ 1 ΜΕΧΡΙ 5 · ΔΙΑΒΑΣΕ Α[i, j]", "a": "Σ", "see": ["#q-25-4", "Άσκηση 25.4"]}, {"s": "Μέσος όρος κάθε γραμμής: ΓΙΑ i … σ ← 0 · ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 8 … · ΓΡΑΨΕ σ / 5", "a": "Λ", "see": ["#q-25-4", "Άσκηση 25.4"]}, {"s": "Εμφάνιση της 5ης γραμμής: ΓΙΑ j ΑΠΟ 1 ΜΕΧΡΙ 8 · ΓΡΑΨΕ Α[5, j]", "a": "Σ", "see": ["#q-25-4", "Άσκηση 25.4"]}, {"s": "Αντιγραφή ανά γραμμή σε Β[40]: Β[(i - 1) * 8 + j] ← Α[i, j]", "a": "Σ", "see": ["#q-25-4", "Άσκηση 25.4"]}, {"s": "Αντιγραφή ανά γραμμή σε Β[40]: Β[(i - 1) * 5 + j] ← Α[i, j]", "a": "Λ", "see": ["#q-25-4", "Άσκηση 25.4"]}, {"s": "Μετά το διπλό ΓΙΑ του γεμίσματος: ΓΡΑΨΕ 'Τελευταίο:', Α[i, j]", "a": "Λ", "see": ["#q-25-4", "Άσκηση 25.4"]}], "title": "Δισδιάστατοι πίνακες"};
+  // Ρυθμίσεις: στην τελική εφαρμογή θα τις ορίζει ο καθηγητής.
+  var CONFIG = { cooldownMin: 5, timeLimitMin: 0, lockHomework: false, revealAnswers: false };
+  var KEY = 'synapsi.test.L' + BANK.lesson;
+  var $ = function(id){ return document.getElementById(id); };
+  function load(){ try { return JSON.parse(localStorage.getItem(KEY)) || { attempts: [] }; } catch(e){ return { attempts: [] }; } }
+  function save(st){ try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e){} }
+  var state = load();
+  function shuffle(a){ a = a.slice(); for (var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function pick(a, n){ return shuffle(a || []).slice(0, Math.min(n, (a || []).length)); }
+  function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function code(txt){ var p = el('pre', 'code'); p.textContent = txt; return p; }
+  function fmt(x){ return (Math.round(x * 10) / 10).toFixed(1).replace('.', ','); }
+  function seeLink(see){ var a = el('a', '', see[1]); a.href = see[0]; return a; }
+  var LET = ['α', 'β', 'γ', 'δ', 'ε', 'στ'];
+  var running = false, items = [], timerId = null, tick = null;
+
+  // ---------- homework lock (parameter) ----------
+  function applyLock(){
+    var hw = document.querySelector('.hwsec');
+    if (!hw || !CONFIG.lockHomework) return;
+    var done = state.attempts.some(function(a){ return a.score != null; });
+    hw.querySelectorAll(':scope > .q, :scope > .exhead').forEach(function(q){ q.hidden = !done; });
+    var note = hw.querySelector('.hwlock');
+    if (!done && !note){ note = el('p', 'hwlock', 'Οι ασκήσεις για το σπίτι ανοίγουν μόλις κάνεις το Σύντομο Τεστ Μαθήματος.'); hw.appendChild(note); }
+    if (done && note) note.remove();
+  }
+
+  // ---------- «Η πρόοδός μου» ----------
+  function progress(){
+    $('pg-l').textContent = 'Μάθημα ' + BANK.lesson;
+    $('pg-t').textContent = BANK.title || '';
+    $('pg-cd').textContent = CONFIG.cooldownMin + ' λεπτά';
+    var done = state.attempts.filter(function(a){ return a.score != null; });
+    var box = $('t-stats'); box.innerHTML = '';
+    if (!done.length){
+      $('pg-score').textContent = '–';
+      $('pg-note').textContent = 'Δεν έχεις κάνει ακόμα το τεστ.';
+    } else {
+      var best = Math.max.apply(null, done.map(function(a){ return a.score; }));
+      var last = done[done.length - 1];
+      $('pg-score').textContent = fmt(last.score) + ' / 10';
+      $('pg-note').textContent = '';
+      [['Καλύτερη', fmt(best) + '/10'], ['Τελευταία', fmt(last.score) + '/10'], ['Προσπάθειες', String(state.attempts.length)]].forEach(function(r, i){
+        if (i) box.appendChild(el('span', 'sep', '|'));
+        box.append(r[0] + ': '); box.appendChild(el('b', '', r[1]));
+      });
+    }
+    chart(done);
+    var tb = $('pg-list'); tb.innerHTML = '';
+    $('pg-tab').parentNode.hidden = !state.attempts.length;
+    state.attempts.slice().reverse().forEach(function(a){
+      var d = new Date(a.start), tr = el('tr');
+      tr.appendChild(el('td', '', d.getDate() + '/' + (d.getMonth() + 1)));
+      tr.appendChild(el('td', '', d.getHours() + ':' + (d.getMinutes() < 10 ? '0' : '') + d.getMinutes()));
+      if (a.score != null){ tr.appendChild(el('td', '', fmt(a.score) + '/10')); tr.appendChild(el('td', '', a.got + ' από ' + a.tot)); }
+      else { var td = el('td', 'na', 'δεν υποβλήθηκε'); td.colSpan = 2; tr.appendChild(td); }
+      tb.appendChild(tr);
+    });
+    $('pg-again').textContent = state.attempts.length ? 'Νέα προσπάθεια' : 'Έναρξη τεστ';
+  }
+  function chart(done){
+    var box = $('pg-chart'); box.innerHTML = ''; box.hidden = !done.length;
+    if (!done.length) return;
+    var W = 320, H = 160, L = 26, R = 14, T = 14, B = 26, NS = 'http://www.w3.org/2000/svg';
+    function mk(t, a, p){ var e = document.createElementNS(NS, t); for (var k in a) e.setAttribute(k, a[k]); (p || svg).appendChild(e); return e; }
+    var svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', 'Βαθμός ανά προσπάθεια: ' + done.map(function(a){ return fmt(a.score); }).join(', '));
+    var x = function(i){ return done.length === 1 ? L + (W - L - R) / 2 : L + i * (W - L - R) / (done.length - 1); };
+    var y = function(v){ return T + (10 - v) * (H - T - B) / 10; };
+    var g = mk('g', { 'class': 'grid' }), ax = mk('g', { 'class': 'ax' });
+    [0, 5].forEach(function(v){ mk('line', { x1: L, x2: W - R, y1: y(v), y2: y(v) }, g); var t = mk('text', { x: L - 6, y: y(v) + 4, 'text-anchor': 'end' }, ax); t.textContent = v; });
+    mk('line', { 'class': 'goal', x1: L, x2: W - R, y1: y(10), y2: y(10) });
+    var gt = mk('text', { 'class': 'goalt', x: L - 6, y: y(10) + 4, 'text-anchor': 'end' }); gt.textContent = '10';
+    var prevDay = '', lastX = -99;
+    done.forEach(function(a, i){
+      var d = new Date(a.start), day = d.getDate() + '/' + (d.getMonth() + 1);
+      if (day === prevDay || x(i) - lastX < 34) return;
+      prevDay = day; lastX = x(i);
+      var t = mk('text', { x: x(i), y: H - 8, 'text-anchor': 'middle' }, ax); t.textContent = day;
+    });
+    if (done.length > 1) mk('polyline', { 'class': 'ln', points: done.map(function(a, i){ return x(i) + ',' + y(a.score); }).join(' ') });
+    done.forEach(function(a, i){
+      mk('circle', { 'class': 'pt', cx: x(i), cy: y(a.score), r: 4.5 });
+      var h = mk('circle', { 'class': 'hit', cx: x(i), cy: y(a.score), r: 14, tabindex: 0 });
+      var d = new Date(a.start), txt = d.getDate() + '/' + (d.getMonth() + 1) + ', ' + d.getHours() + ':' + (d.getMinutes() < 10 ? '0' : '') + d.getMinutes() + ': ' + fmt(a.score) + '/10 (' + a.got + ' από ' + a.tot + ')';
+      var tt = document.createElementNS(NS, 'title'); tt.textContent = txt; h.appendChild(tt);
+    });
+    var la = done[done.length - 1], lt = mk('text', { 'class': 'lbl', x: x(done.length - 1), y: y(la.score) - 10, 'text-anchor': done.length === 1 ? 'middle' : 'end' }); lt.textContent = fmt(la.score);
+    box.appendChild(svg);
+  }
+  function lastCard(){
+    var done = state.attempts.filter(function(a){ return a.score != null; });
+    var c = $('t-last'); c.hidden = !done.length; if (!done.length) return;
+    var a = done[done.length - 1];
+    $('t-lastscore').textContent = fmt(a.score) + ' / 10';
+    $('t-lastnote').textContent = a.got + ' από ' + a.tot + ' μονάδες. ' + (a.score >= 10 ? 'Τέλεια!' : a.score >= 8 ? 'Πολύ καλά. Δες τα λάθη σου και ξαναδοκίμασε για το 10.' : 'Ξαναδιάβασε τις σημειώσεις και δοκίμασε πάλι.');
+  }
+  var QUOTES = [{"q": "Επανάληψις μήτηρ πάσης μαθήσεως.", "a": "Αρχαίο ρητό"}, {"q": "Είμαστε αυτό που κάνουμε κατ’ επανάληψη. Η αριστεία, λοιπόν, δεν είναι πράξη, αλλά συνήθεια.", "a": "Will Durant, πάνω σε ιδέα του Αριστοτέλη"}, {"q": "Η σταγόνα τρυπά την πέτρα.", "a": "Οβίδιος"}, {"q": "Η επανάληψη είναι ο πατέρας της μάθησης, η μητέρα της μνήμης και ο οδηγός της ολοκλήρωσης.", "a": "Zig Ziglar"}, {"q": "Η ικανότητα αποκτάται με την επανάληψη.", "a": "Shinichi Suzuki"}, {"q": "Δεν φοβάμαι αυτόν που έχει εξασκηθεί σε 10.000 κλοτσιές μία φορά, αλλά αυτόν που έχει εξασκηθεί σε μία κλοτσιά 10.000 φορές.", "a": "Bruce Lee"}, {"q": "Η εξάσκηση δεν σε κάνει τέλειο. Η τέλεια εξάσκηση σε κάνει τέλειο.", "a": "Vince Lombardi"}, {"q": "Η μεγαλύτερη δόξα μας δεν είναι ότι δεν πέφτουμε ποτέ, αλλά ότι σηκωνόμαστε κάθε φορά που πέφτουμε.", "a": "Αποδίδεται στον Κομφούκιο"}, {"q": "Δεν έχει σημασία πόσο αργά πηγαίνεις, αρκεί να μη σταματήσεις.", "a": "Αποδίδεται στον Κομφούκιο"}, {"q": "Δοκίμασε ξανά. Απότυχε ξανά. Απότυχε καλύτερα.", "a": "Samuel Beckett"}, {"q": "Μην υποχωρείς ποτέ, ποτέ, ποτέ.", "a": "Winston Churchill"}, {"q": "Δεν είναι ότι είμαι τόσο έξυπνος. Απλώς μένω με τα προβλήματα περισσότερο.", "a": "Αποδίδεται στον Albert Einstein"}, {"q": "Η ενέργεια και η επιμονή κατακτούν τα πάντα.", "a": "Benjamin Franklin"}, {"q": "Τα μεγάλα έργα δεν γίνονται με τη δύναμη, αλλά με την επιμονή.", "a": "Samuel Johnson"}, {"q": "Δεν απέτυχα. Απλώς βρήκα 10.000 τρόπους που δεν λειτουργούν.", "a": "Αποδίδεται στον Thomas Edison"}, {"q": "Χάνεις το 100% των βολών που δεν επιχειρείς.", "a": "Wayne Gretzky"}, {"q": "Έχω αποτύχει ξανά και ξανά και ξανά στη ζωή μου. Και γι’ αυτό πετυχαίνω.", "a": "Michael Jordan"}, {"q": "Η αποτυχία είναι απλώς η ευκαιρία να ξεκινήσεις ξανά, αυτή τη φορά πιο έξυπνα.", "a": "Henry Ford"}, {"q": "Ένα ταξίδι χιλίων μιλίων αρχίζει με ένα βήμα.", "a": "Λάο Τσε"}, {"q": "Αν δεν μπορείς να πετάξεις, τρέξε. Αν δεν μπορείς να τρέξεις, περπάτα. Αν δεν μπορείς να περπατήσεις, σύρσου. Ό,τι κι αν κάνεις, συνέχισε να προχωράς μπροστά.", "a": "Martin Luther King Jr."}, {"q": "Η επιτυχία είναι το άθροισμα μικρών προσπαθειών που επαναλαμβάνονται μέρα με τη μέρα.", "a": "Robert Collier"}, {"q": "Το θάρρος δεν βρυχάται πάντα. Μερικές φορές είναι η ήσυχη φωνή στο τέλος της ημέρας που λέει: «Θα προσπαθήσω ξανά αύριο».", "a": "Mary Anne Radmacher"}, {"q": "Η θέληση για νίκη δεν είναι τίποτα χωρίς τη θέληση για προετοιμασία.", "a": "Juma Ikangaa"}, {"q": "Η υπομονή και η επιμονή έχουν μαγική δύναμη: μπροστά τους οι δυσκολίες εξαφανίζονται και τα εμπόδια χάνονται.", "a": "Αποδίδεται στον John Quincy Adams"}];
+  function quote(){
+    if (!QUOTES.length){ $('pg-quote').hidden = true; return; }
+    var k = Math.floor(Math.random() * QUOTES.length);
+    $('pg-q').textContent = '«' + QUOTES[k].q + '»'; $('pg-qa').textContent = QUOTES[k].a;
+  }
+  function showProgress(on){
+    $('progress').hidden = !on; document.body.classList.toggle('pg-open', on);
+    if (on){ progress(); quote(); refreshStart(); $('pg-close').focus(); }
+  }
+  $('pg-close').addEventListener('click', function(){ showProgress(false); if (location.hash === '#progress') location.hash = 's-test'; });
+  function route(){
+    var h = location.hash;
+    if (h === '#progress'){ showProgress(true); return; }
+    if (!$('progress').hidden) showProgress(false);
+    if (h === '#test-start'){
+      var sec = $('s-test'); if (sec) sec.scrollIntoView({ block: 'start' });
+      if (running || nextAllowed() <= Date.now()) start();
+    }
+  }
+  window.addEventListener('hashchange', route);
+  $('pg-alllink').addEventListener('click', function(e){
+    if (/sinapsi\.gr$|github\.io$/.test(location.hostname)) return;
+    e.preventDefault(); $('pg-allnote').hidden = false;
+  });
+  $('pg-again').addEventListener('click', function(e){
+    e.preventDefault(); if ($('pg-again').classList.contains('off')) return;
+    if (location.hash === '#test-start') route(); else location.hash = 'test-start';
+  });
+
+  // ---------- start button and cooldown ----------
+  function nextAllowed(){
+    var a = state.attempts[state.attempts.length - 1];
+    if (!a) return 0;
+    return (a.end || a.start) + CONFIG.cooldownMin * 60000;
+  }
+  function refreshStart(){
+    var btn = $('t-start'), w = $('t-wait'), again = $('pg-again'), pw = $('pg-wait');
+    var left = nextAllowed() - Date.now();
+    var label = state.attempts.length ? 'Νέα προσπάθεια' : 'Έναρξη τεστ';
+    btn.textContent = label;
+    if (running){ btn.hidden = false; btn.textContent = 'Συνέχεια τεστ'; w.hidden = true; again.classList.add('off'); return; }
+    btn.hidden = false;
+    if (left > 0){
+      var m = Math.floor(left / 60000), s = Math.ceil(left % 60000 / 1000); if (s === 60){ m++; s = 0; }
+      var txt = 'Νέα προσπάθεια σε ' + m + ':' + (s < 10 ? '0' : '') + s + '. Στο μεταξύ ξαναδές τις κάρτες και τα λυμένα.';
+      btn.disabled = true; w.hidden = false; w.textContent = txt;
+      again.classList.add('off'); again.setAttribute('aria-disabled', 'true'); pw.hidden = false; pw.textContent = txt;
+      if (!tick) tick = setInterval(refreshStart, 1000);
+    } else {
+      btn.disabled = false; w.hidden = true;
+      again.classList.remove('off'); again.removeAttribute('aria-disabled'); pw.hidden = true;
+      if (tick){ clearInterval(tick); tick = null; }
+    }
+  }
+
+  // ---------- building a test ----------
+  function addPart(body, title, note){ var h = el('h3', 'tpart', title); if (note) h.appendChild(el('small', '', note)); body.appendChild(h); }
+  function choiceBlock(q, options, correct, two){
+    var wrap = el('div', 'topts' + (two ? ' two' : ''));
+    var it = { pts: 1, box: q, val: null, check: function(){
+      var ok = it.val === correct;
+      wrap.querySelectorAll('button').forEach(function(b, i){
+        if (i === it.val) b.classList.add(ok ? 'right' : 'wrong');
+        else if (i === correct && CONFIG.revealAnswers) b.classList.add('right');
+      });
+      return { got: ok ? 1 : 0, right: options[correct].text ? 'Σωστή απάντηση: ' + options[correct].text : 'Σωστή είναι η ' + options[correct].letter + '.' };
+    }, answered: function(){ return it.val != null; } };
+    options.forEach(function(o, i){
+      var b = el('button'); b.type = 'button'; b.setAttribute('aria-pressed', 'false');
+      if (o.letter) b.appendChild(el('span', 'ol', o.letter + '.'));
+      if (o.code) b.appendChild(code(o.code)); else b.appendChild(el('span', '', o.text));
+      b.addEventListener('click', function(){ if (!running) return; it.val = i; wrap.querySelectorAll('button').forEach(function(x){ x.classList.toggle('sel', x === b); x.setAttribute('aria-pressed', String(x === b)); }); });
+      wrap.appendChild(b);
+    });
+    q.appendChild(wrap);
+    return it;
+  }
+  function newQ(body, n, text){ var q = el('div', 'tq'); q.appendChild(el('span', 'tn', 'Ερώτηση ' + n)); if (text) q.appendChild(el('p', '', text)); body.appendChild(q); return q; }
+  function build(){
+    var D = BANK.draw, body = $('t-body'); body.innerHTML = ''; items = [];
+    var n = 0;
+    if (CONFIG.timeLimitMin > 0){ var tm = el('div', 'ttimer'); tm.id = 't-timer'; body.appendChild(tm); }
+    // Α. Σωστό ή Λάθος
+    var tf = shuffle(pick(BANK.tf_practiced, D.tf_practiced).concat(pick(BANK.tf_new, D.tf_new)));
+    if (tf.length){
+      addPart(body, 'Α. Σωστό ή Λάθος', tf.length + (tf.length === 1 ? ' μονάδα' : ' μονάδες'));
+      tf.forEach(function(t){
+        var q = newQ(body, ++n, t.s);
+        var it = choiceBlock(q, [{ text: 'Σωστό' }, { text: 'Λάθος' }], t.a === 'Σ' ? 0 : 1, true);
+        it.see = t.see; items.push(it);
+      });
+    }
+    // Β. Συμπλήρωση κενών
+    var fills = pick(BANK.fill, D.fill);
+    if (fills.length){
+      var blanks = fills.reduce(function(s, f){ return s + (f.t.match(/\[/g) || []).length; }, 0);
+      addPart(body, 'Β. Συμπλήρωση κενών', blanks + (blanks === 1 ? ' μονάδα' : ' μονάδες'));
+      fills.forEach(function(f){
+        var q = newQ(body, ++n, null); q.firstChild.textContent += ': διάλεξε τη σωστή λέξη σε κάθε κενό.';
+        var p = el('p', 'tfill'); var sels = [];
+        f.t.split(/(\[[^\]]+\])/).forEach(function(part){
+          if (part.charAt(0) !== '['){ p.append(part); return; }
+          var opts = part.slice(1, -1).split('|');
+          var s = el('select'); s.setAttribute('aria-label', 'Κενό');
+          var o0 = el('option', '', '…'); o0.value = ''; s.appendChild(o0);
+          shuffle(opts).forEach(function(o){ var x = el('option', '', o); x.value = o; s.appendChild(x); });
+          s._right = opts[0]; sels.push(s); p.appendChild(s);
+        });
+        q.appendChild(p);
+        items.push({ pts: sels.length, box: q, see: f.see, check: function(){
+          var g = 0, miss = [];
+          sels.forEach(function(s){ var ok = s.value === s._right; s.classList.add(ok ? 'right' : 'wrong'); s.disabled = true; if (ok) g++; else miss.push(s._right); });
+          return { got: g, right: 'Σωστά: ' + miss.join(', ') };
+        }, answered: function(){ return sels.every(function(s){ return s.value; }); } });
+      });
+    }
+    // Γ. Πολλαπλής επιλογής
+    var mcs = pick(BANK.mc, D.mc).concat(pick(BANK.mc_algo, D.mc_algo));
+    if (mcs.length){
+      addPart(body, 'Γ. Πολλαπλής επιλογής', mcs.length + (mcs.length === 1 ? ' μονάδα' : ' μονάδες'));
+      mcs.forEach(function(m){
+        var q = newQ(body, ++n, m.q);
+        var order = shuffle(m.opts.map(function(_, i){ return i; }));
+        var options = order.map(function(i, k){ return m.code ? { letter: LET[k], code: m.opts[i] } : { letter: LET[k], text: m.opts[i] }; });
+        var it = choiceBlock(q, options, order.indexOf(m.a));
+        it.see = m.see; it.why = m.why; items.push(it);
+      });
+    }
+    // Δ. Αντιστοίχιση
+    pick(BANK.match, D.match).forEach(function(m){
+      var rows = pick(m.items, D.match_items);
+      addPart(body, 'Δ. Αντιστοίχιση', rows.length + (rows.length === 1 ? ' μονάδα' : ' μονάδες'));
+      var q = newQ(body, ++n, m.q);
+      var sels = [];
+      rows.forEach(function(r){
+        var row = el('div', 'tmrow');
+        row.appendChild(m.code ? el('code', '', r[0]) : el('span', '', r[0]));
+        var s = el('select'); s.setAttribute('aria-label', 'Απάντηση');
+        var o0 = el('option', '', 'Διάλεξε…'); o0.value = ''; s.appendChild(o0);
+        m.opts.forEach(function(o){ var x = el('option', '', o); x.value = o; s.appendChild(x); });
+        s._right = r[1]; sels.push(s); row.appendChild(s); q.appendChild(row);
+      });
+      items.push({ pts: sels.length, box: q, see: m.see, check: function(){
+        var g = 0, miss = [];
+        sels.forEach(function(s, i){ var ok = s.value === s._right; s.classList.add(ok ? 'right' : 'wrong'); s.disabled = true; if (ok) g++; else miss.push((i + 1) + 'η: ' + s._right); });
+        return { got: g, right: 'Σωστά: ' + miss.join(', ') };
+      }, answered: function(){ return sels.every(function(s){ return s.value; }); } });
+    });
+    // Ε. Πίνακας τιμών
+    var nums = pick(BANK.num, D.num);
+    if (nums.length){
+      addPart(body, 'Ε. Πίνακας τιμών', nums.length + (nums.length === 1 ? ' μονάδα' : ' μονάδες'));
+      nums.forEach(function(x){
+        var v = x.variants[Math.floor(Math.random() * x.variants.length)];
+        var q = newQ(body, ++n, x.q);
+        q.appendChild(code(v.code)); q.appendChild(el('p', '', v.q));
+        var inp = el('input'); inp.type = 'text'; inp.setAttribute('inputmode', 'decimal'); inp.setAttribute('aria-label', 'Η απάντησή σου'); inp.autocomplete = 'off';
+        q.appendChild(inp);
+        items.push({ pts: 1, box: q, see: x.see, check: function(){
+          var a = inp.value.trim().replace(',', '.'), r = String(v.a);
+          var ok = a !== '' && (isFinite(a) && isFinite(r) ? Math.abs(parseFloat(a) - parseFloat(r)) < 1e-9 : a === r);
+          inp.classList.add(ok ? 'right' : 'wrong'); inp.disabled = true;
+          return { got: ok ? 1 : 0, right: 'Σωστή απάντηση: ' + r.replace('.', ',') };
+        }, answered: function(){ return inp.value.trim() !== ''; } });
+      });
+    }
+    var bar = el('div', 'tbar'); var sb = el('button', 'btn primary', 'Υποβολή'); sb.type = 'button'; sb.id = 't-submit';
+    var msg = el('span', 'tmsg'); bar.append(sb, msg); body.appendChild(bar);
+    var warned = false;
+    sb.addEventListener('click', function(){
+      var empty = items.filter(function(it){ return !it.answered(); }).length;
+      if (empty && !warned){ warned = true; msg.textContent = 'Έχεις ' + empty + (empty === 1 ? ' αναπάντητη ερώτηση' : ' αναπάντητες ερωτήσεις') + '. Πάτα ξανά «Υποβολή» για να τελειώσεις.'; return; }
+      finish();
+    });
+  }
+  function finish(){
+    if (!running) return;
+    running = false; if (timerId){ clearInterval(timerId); timerId = null; }
+    var got = 0, tot = 0;
+    items.forEach(function(it){
+      var r = it.check(); got += r.got; tot += it.pts;
+      var full = r.got === it.pts;
+      it.box.classList.add('done', full ? 'ok' : 'no');
+      var fb = el('p', 'tfb');
+      if (full) fb.textContent = '✓ Σωστά';
+      else {
+        fb.append((it.pts > 1 ? '✗ ' + r.got + ' από ' + it.pts + '. ' : '✗ Λάθος. ') + (CONFIG.revealAnswers ? r.right + ' ' : ''));
+        if (it.see){ fb.append('Ξαναδιάβασε: '); fb.appendChild(seeLink(it.see)); }
+        if (CONFIG.revealAnswers && it.why) fb.appendChild(el('span', 'why', it.why));
+      }
+      it.box.appendChild(fb);
+    });
+    var score = tot ? Math.round(got / tot * 100) / 10 : 0;
+    var a = state.attempts[state.attempts.length - 1]; a.end = Date.now(); a.score = score; a.got = got; a.tot = tot; save(state);
+    $('t-submit').parentNode.remove();
+    lastCard();
+    var tm = $('t-timer'); if (tm) tm.remove();
+    refreshStart(); applyLock();
+    var sc = $('t-pop-score'); sc.hidden = false; sc.innerHTML = '';
+    sc.appendChild(el('span', 'big', fmt(score) + ' / 10')); sc.appendChild(el('span', '', got + ' από ' + tot + ' μονάδες. Από κάτω βλέπεις τι έκανες σωστά και τι όχι.'));
+    $('t-pop-end').hidden = false;
+    $('t-pop').scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function openPop(){ var p = $('t-pop'); p.hidden = false; document.body.classList.add('tp-open'); $('t-pop-close').focus(); }
+  function closePop(){ $('t-pop').hidden = true; document.body.classList.remove('tp-open');
+    if (location.hash === '#test-start') history.replaceState(null, '', '#s-test');
+    var sec = $('s-test'); if (sec) sec.scrollIntoView({ block: 'start' }); }
+  $('t-pop-close').addEventListener('click', closePop);
+  $('t-pop-done').addEventListener('click', closePop);
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !$('t-pop').hidden) closePop(); });
+  $('t-pop').addEventListener('click', function(e){
+    var a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (a && a.getAttribute('href') !== '#test-start' && a.getAttribute('href') !== '#progress'){ $('t-pop').hidden = true; document.body.classList.remove('tp-open'); }
+  });
+  function start(){
+    if (running){ openPop(); return; }
+    if (nextAllowed() > Date.now()) return;
+    running = true;
+    state.attempts.push({ start: Date.now() }); save(state);
+    build(); $('t-body').hidden = false; $('t-pop-score').hidden = true; $('t-pop-end').hidden = true; refreshStart(); openPop();
+    if (CONFIG.timeLimitMin > 0){
+      var endAt = Date.now() + CONFIG.timeLimitMin * 60000, t = $('t-timer');
+      var upd = function(){ var l = Math.max(0, endAt - Date.now()); var m = Math.floor(l / 60000), s = Math.floor(l % 60000 / 1000); t.textContent = '⏱ ' + m + ':' + (s < 10 ? '0' : '') + s; if (!l) finish(); };
+      upd(); timerId = setInterval(upd, 1000);
+    }
+    $('t-pop').scrollTo({ top: 0 });
+  }
+  $('t-start').addEventListener('click', start);
+  lastCard(); refreshStart(); applyLock(); route();
+})();
+</script>
+<style id="kitcss">/*KIT>*//* ==== kit: θέμα, προβολή, «Δείξε λύση» ==== */
+body{font-size:16px}
+.kit-btn{font:600 13px/1 var(--body);border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:8px 12px;border-radius:999px;cursor:pointer}
+.kit-btn[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.kit-btn:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+#kitfloat{position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:max(12px,env(safe-area-inset-bottom,0px));z-index:30;display:flex;gap:6px;padding:5px;border-radius:999px;background:var(--ground);border:1px solid var(--line);box-shadow:0 4px 16px rgba(10,20,40,.12)}
+.rt-ans{margin:-2px 0 14px}
+.rt-show{font:600 13.5px/1 var(--body);border:1.5px solid var(--s-teal);background:var(--teal-bg);color:var(--teal);padding:9px 14px;border-radius:999px;cursor:pointer}
+.rt-show:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.rt-body{display:none;margin-top:10px;border-left:4px solid var(--s-teal);background:var(--soft);border-radius:0 10px 10px 0;padding:12px 16px}
+.rt-body .q{margin:0;border:0;padding:0;background:none}
+.rt-open > .rt-body, body.rt-all .rt-body{display:block}
+.rt-open > .rt-show{background:var(--paper)}
+body:not(.rt-all):not(.editing) .solved:not(.rt-open) .rt-hide{display:none}
+body.rt-all .rt-showstep{display:none}
+.solved.rt-open .rt-showstep{display:none}
+.rt-showstep{margin:4px 0 6px}
+body.student .rt-ans{display:none}
+body.editing .rt, body.editing .rt-showstep{display:none}
+/* Λειτουργία προβολής */
+body.proj #bar,body.proj #nav{zoom:1.25}
+body.proj{--muted:#3a4254;--line:#b5bfd2}
+:root[data-theme="dark"] body.proj{--muted:#b9c1d4;--line:#3b465e}
+@media print{#kitfloat,.rt,.rt-showstep,.kit-btn{display:none!important}.rt-hide{display:grid!important}}
+/* Καθαρές γραμμές */
+body{font-size:17px;line-height:1.68}
+.ln{display:block;margin:.22em 0}
+.ln.li{position:relative;padding-left:1.25em}
+.ln.li::before{content:"•";position:absolute;left:.35em;color:var(--muted)}
+.kvs{display:inline-flex;flex-wrap:wrap;gap:.2em 1.2em;vertical-align:top}
+.kv,.nw{white-space:nowrap}
+p,li,td{text-wrap:pretty}
+.ln.cd{font-family:var(--mono);font-size:.92em}
+.cdcols{display:inline-flex;flex-wrap:wrap;gap:4px 28px;vertical-align:top}
+.cdcol{display:inline-block;padding-left:10px;border-left:2px solid var(--line)}/*<KIT*/</style>
+<script id="kitjs">/*KITJS>*/(function(){
+  /* kit: θέμα (φωτεινό/σκοτεινό), προβολή, «Δείξε λύση» */
+  var root = document.documentElement, body = document.body, doc = document.getElementById('doc');
+  if (!doc || body.getAttribute('data-kit')) return;
+  body.setAttribute('data-kit', '1');
+  function get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
+  function put(k, v){ try { localStorage.setItem(k, v); } catch(e){} }
+  var theme = get('synapsi-theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  var proj = get('aepp-proj') === '1';
+  function mk(id, txt){ var b = document.createElement('button'); b.type = 'button'; b.id = id; b.className = 'kit-btn'; b.textContent = txt; return b; }
+  var bTheme = mk('k-theme', ''), bProj = mk('k-proj', 'Προβολή'), bAll = null;
+  function applyTheme(){ root.setAttribute('data-theme', theme); bTheme.textContent = theme === 'dark' ? '☀ Φωτεινό' : '☾ Σκοτεινό'; bTheme.setAttribute('aria-label', theme === 'dark' ? 'Φωτεινό θέμα' : 'Σκοτεινό θέμα'); }
+  function fit(){
+    if (!proj){ doc.style.zoom = ''; doc.style.maxWidth = ''; return; }
+    var W = window.innerWidth, z = W < 700 ? 1.12 : 1.38;
+    doc.style.zoom = z; doc.style.maxWidth = Math.max(300, Math.min(900, (W - 36) / z)) + 'px';
+  }
+  function applyProj(){ body.classList.toggle('proj', proj); bProj.setAttribute('aria-pressed', String(proj)); fit(); }
+  window.addEventListener('resize', fit);
+  bTheme.onclick = function(){ theme = theme === 'dark' ? 'light' : 'dark'; put('synapsi-theme', theme); applyTheme(); };
+  bProj.onclick = function(){ proj = !proj; put('aepp-proj', proj ? '1' : '0'); applyProj(); };
+  applyTheme(); applyProj();
+
+  var bar = document.getElementById('bar');
+  var teacherSec = doc.querySelector('section.teacher');
+  if (bar){
+    var anchor = document.getElementById('status') || null;
+    if (teacherSec){ bAll = mk('k-all', 'Όλες οι λύσεις'); bar.insertBefore(bAll, anchor); }
+    bar.insertBefore(bProj, anchor); bar.insertBefore(bTheme, anchor);
+  } else {
+    var f = document.createElement('div'); f.id = 'kitfloat';
+    f.appendChild(bTheme); body.appendChild(f); proj = false; applyProj();
+  }
+  if (bAll){
+    bAll.onclick = function(){ var on = !body.classList.contains('rt-all'); body.classList.toggle('rt-all', on); bAll.setAttribute('aria-pressed', String(on)); };
+  }
+
+  /* λυμένα: φαίνεται η εκφώνηση και το «Κατανοώ», τα υπόλοιπα με κουμπί */
+  doc.querySelectorAll('.box.solved').forEach(function(box){
+    var steps = box.querySelector('.steps');
+    if (!steps) return;
+    var st = steps.querySelectorAll(':scope > .step');
+    if (st.length < 2) return;
+    box.classList.add('rt-closed');
+    for (var i = 1; i < st.length; i++) st[i].classList.add('rt-hide');
+    var w = document.createElement('div'); w.className = 'rt-showstep'; w.contentEditable = 'false';
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'rt-show'; b.textContent = 'Δείξε τη λύση';
+    b.onclick = function(){ box.classList.add('rt-open'); };
+    w.appendChild(b); st[0].after(w);
+  });
+
+  /* ασκήσεις: η απάντηση από τη σελίδα καθηγητή, κρυμμένη κάτω από την εκφώνηση */
+  if (teacherSec){
+    var ans = {};
+    teacherSec.querySelectorAll('.ans .q').forEach(function(q){ var n = q.querySelector('.qn'); if (n) ans[n.textContent.trim()] = q; });
+    doc.querySelectorAll('.exercises .q').forEach(function(q){
+      var n = q.querySelector(':scope > .qn'); if (!n) return;
+      var a = ans[n.textContent.trim()]; if (!a) return;
+      var w = document.createElement('div'); w.className = 'rt rt-ans'; w.contentEditable = 'false';
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'rt-show'; b.textContent = 'Δείξε λύση';
+      var bodyEl = document.createElement('div'); bodyEl.className = 'rt-body ans';
+      var c = a.cloneNode(true); var qn = c.querySelector('.qn'); if (qn) qn.remove();
+      bodyEl.appendChild(c);
+      b.onclick = function(){ var on = !w.classList.contains('rt-open'); w.classList.toggle('rt-open', on); b.textContent = on ? 'Κρύψε λύση' : 'Δείξε λύση'; };
+      w.appendChild(b); w.appendChild(bodyEl);
+      q.after(w);
+    });
+  }
+})();/*<KITJS*/</script>
+
+</body></html>
